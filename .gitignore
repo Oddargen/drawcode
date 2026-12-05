@@ -1,0 +1,23 @@
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+desktop.ini
+
+# Dependencies & build output
+node_modules/
+dist/
+*.log
+
+# Test artifacts
+tests/output/
+tests/tmp/
+test-results/
+playwright-report/
+*.zip
+
+# Local/editor files
+.vscode/
+.idea/
+*.local
+.env

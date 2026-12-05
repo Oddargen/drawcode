@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>DrawCode — Visual Website Builder</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236c5cff'/%3E%3Cpath d='M18 43V21h10c8 0 14 4 14 11s-6 11-14 11H18zm7-6h3c4 0 7-1.6 7-5s-3-5-7-5h-3v10z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/layout.css">
+  <link rel="stylesheet" href="src/styles/canvas.css">
+  <link rel="stylesheet" href="src/styles/panels.css">
+  <link rel="stylesheet" href="src/styles/blockly-theme.css">
+  <link rel="stylesheet" href="src/styles/overlays.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar" id="topbar">
+      <div class="brand" title="DrawCode">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22"><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#lg)"/><path d="M9.5 22.5V9.5h5.1c4 0 7 2.1 7 6.5s-3 6.5-7 6.5h-5.1zm4-3.4h1.1c2.1 0 3.6-.9 3.6-3.1s-1.5-3.1-3.6-3.1h-1.1v6.2z" fill="#fff"/><defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#7c6cff"/><stop offset="1" stop-color="#4f8cff"/></linearGradient></defs></svg>
+        </div>
+        <div class="brand-text"><strong>DrawCode</strong><span>Visual websites</span></div>
+      </div>
+
+      <div class="project-area">
+        <button class="icon-btn small" id="projectMenuBtn" title="Project menu" data-icon="chevron-down"></button>
+        <input id="projectName" class="project-name" value="Untitled Website" spellcheck="false" aria-label="Project name">
+        <span class="save-state" id="saveState" title="Save status">Saved</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnSave" title="Save project (Ctrl+S)" data-icon="save"></button>
+        <span class="vdivider"></span>
+        <button class="icon-btn" id="btnUndo" title="Undo (Ctrl+Z)" data-icon="undo"></button>
+        <button class="icon-btn" id="btnRedo" title="Redo (Ctrl+Y)" data-icon="redo"></button>
+        <span class="vdivider"></span>
+        <div class="segmented" id="deviceSwitch" role="group" aria-label="Preview device">
+          <button data-device="desktop" class="active" title="Desktop canvas" data-icon="desktop"></button>
+          <button data-device="tablet" title="Tablet canvas" data-icon="tablet"></button>
+          <button data-device="mobile" title="Mobile canvas" data-icon="mobile"></button>
+        </div>
+        <span class="vdivider"></span>
+        <button class="btn ghost" id="btnLogic" title="Open visual programming"><span data-icon="blocks"></span><span>Logic</span></button>
+        <button class="btn primary" id="btnRun" title="Run website preview"><span data-icon="play"></span><span>Run</span></button>
+        <button class="btn ghost" id="btnExport" title="Export website"><span data-icon="download"></span><span>Export</span></button>
+        <button class="icon-btn" id="btnSettings" title="Settings" data-icon="settings"></button>
+        <button class="icon-btn" id="btnHelp" title="Help &amp; tutorials" data-icon="help"></button>
+      </div>
+    </header>
+
+    <div class="main" id="main">
+      <aside class="leftbar" id="leftbar">
+        <nav class="rail" id="rail" aria-label="Panels">
+          <button class="rail-btn active" data-panel="elements" title="Elements" data-icon="plus-square"></button>
+          <button class="rail-btn" data-panel="draw" title="Drawing tools" data-icon="pen"></button>
+          <button class="rail-btn" data-panel="pages" title="Pages" data-icon="pages"></button>
+          <button class="rail-btn" data-panel="layers" title="Layers" data-icon="layers"></button>
+          <button class="rail-btn" data-panel="assets" title="Assets" data-icon="image"></button>
+          <button class="rail-btn" data-panel="components" title="Components" data-icon="component"></button>
+          <div class="rail-spacer"></div>
+          <button class="rail-btn" data-panel="templates" title="Templates" data-icon="sparkles"></button>
+        </nav>
+        <section class="left-panel" id="leftPanel" aria-label="Element library">
+          <div class="panel-header" id="leftPanelHeader">
+            <div class="panel-title-row">
+              <h2 id="leftPanelTitle">Elements</h2>
+              <span class="panel-count" id="leftPanelCount"></span>
+            </div>
+            <div class="panel-tools">
+              <label class="search-field" id="leftSearchWrap">
+                <span data-icon="search"></span>
+                <input id="leftSearch" type="search" placeholder="Search elements…" autocomplete="off">
+              </label>
+            </div>
+          </div>
+          <div class="panel-body" id="leftPanelBody"></div>
+          <div class="panel-footer" id="leftPanelFooter"></div>
+        </section>
+      </aside>
+
+      <div class="splitter" id="splitLeft" data-side="left" title="Drag to resize"></div>
+
+      <main class="workspace" id="workspace">
+        <div class="canvas-topbar">
+          <div class="canvas-tools">
+            <button class="chip active" id="toolSelect" data-tool="select" title="Select tool (V)"><span data-icon="cursor"></span>Select</button>
+            <button class="chip" id="toolHand" data-tool="hand" title="Pan tool (H)"><span data-icon="hand"></span>Hand</button>
+            <button class="chip" id="toolDraw" data-tool="draw" title="Draw tool (P)"><span data-icon="pen"></span>Draw</button>
+          </div>
+          <div class="canvas-meta" id="canvasMeta">1200 × 900</div>
+          <div class="canvas-tools right">
+            <button class="chip" id="btnGrid" title="Toggle grid"><span data-icon="grid"></span>Grid</button>
+            <button class="chip active" id="btnSnap" title="Toggle snapping"><span data-icon="magnet"></span>Snap</button>
+            <button class="icon-btn small" id="btnZoomOut" title="Zoom out" data-icon="minus"></button>
+            <button class="zoom-label" id="zoomLabel" title="Reset zoom">100%</button>
+            <button class="icon-btn small" id="btnZoomIn" title="Zoom in" data-icon="plus"></button>
+            <button class="icon-btn small" id="btnZoomFit" title="Fit page" data-icon="maximize"></button>
+          </div>
+        </div>
+
+        <div class="canvas-scroll" id="canvasScroll">
+          <div class="canvas-stage" id="canvasStage">
+            <div class="page-frame" id="pageFrame">
+              <div class="page-bg" id="pageBg"></div>
+              <div class="page-content" id="pageContent"></div>
+              <div class="grid-overlay" id="gridOverlay"></div>
+              <div class="guides" id="guides"></div>
+              <div class="selection-layer" id="selectionLayer"></div>
+              <div class="draw-overlay" id="drawOverlay"></div>
+              <div class="marquee" id="marquee"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-hint" id="canvasHint">
+          <span data-icon="info"></span>
+          <span id="canvasHintText">Double-click text to edit. Hold Space to pan, Ctrl + wheel to zoom.</span>
+        </div>
+        <div class="drop-hint" id="dropHint">Drop element here</div>
+      </main>
+
+      <div class="splitter" id="splitRight" data-side="right" title="Drag to resize"></div>
+
+      <aside class="rightbar" id="rightbar">
+        <div class="rightbar-header">
+          <div class="right-tabs" id="rightTabs">
+            <button class="active" data-tab="design">Design</button>
+            <button data-tab="advanced">Advanced</button>
+          </div>
+          <div class="right-title" id="rightTitle">Page</div>
+        </div>
+        <div class="rightbar-body" id="propsPanel"></div>
+      </aside>
+    </div>
+
+    <footer class="statusbar" id="statusbar">
+      <div class="status-group">
+        <span class="status-item" id="statusSize" data-icon="frame">1200 × 900</span>
+        <span class="status-item" id="statusSelected" data-icon="cursor">No selection</span>
+        <span class="status-item" id="statusPage" data-icon="pages">Home</span>
+      </div>
+      <div class="status-right">
+        <span class="status-item" id="statusDeviceText">Desktop</span>
+        <button class="status-btn" id="statusTheme" title="Toggle light/dark editor theme"><span data-icon="moon"></span></button>
+        <span class="status-item" id="statusSave">Saved</span>
+        <span class="status-version">v1.0</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="overlayRoot"></div>
+  <div id="tourRoot"></div>
+  <div id="previewRoot"></div>
+  <div id="logicRoot"></div>
+
+  <script src="vendor/blockly/blockly_compressed.js"></script>
+  <script src="vendor/blockly/javascript_compressed.js"></script>
+  <script src="vendor/jszip/jszip.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

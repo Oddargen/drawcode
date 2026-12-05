@@ -1,0 +1,217 @@
+/* ============================================================
+   DrawCode — Blockly theme overrides
+   ============================================================ */
+
+.logic-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  background: #0d1016;
+  animation: logic-in .18s var(--ease);
+}
+@keyframes logic-in { from { opacity: 0; transform: scale(.995); } }
+
+.logic-topbar {
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: #12151d;
+  border-bottom: 1px solid #242a38;
+  z-index: 30;
+}
+.logic-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 30px; padding: 0 10px; border-radius: 6px;
+  color: #b4bccd; font-size: 12px; font-weight: 600;
+  border: 1px solid transparent;
+}
+.logic-back:hover { background: #1b202b; color: #fff; border-color: #2a3141; }
+.logic-title { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.logic-title strong { font-size: 13px; color: #e9ecf4; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.logic-title span { font-size: 10px; color: #7f899e; white-space: nowrap; }
+.logic-title .target-badge {
+  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  padding: 2px 6px; border-radius: 4px; background: rgba(124,108,255,.18); color: #9d92ff;
+  border: 1px solid rgba(124,108,255,.35);
+}
+.logic-search-wrap { position: relative; margin-left: 8px; width: 230px; }
+.logic-search-wrap .search-field { background: #0b0e14; border-color: #242a38; height: 30px; }
+.logic-search-wrap .search-field input { color: #e9ecf4; }
+.logic-search-results {
+  position: absolute; top: 36px; left: 0; right: 0; z-index: 100;
+  background: #161a24; border: 1px solid #333b4d; border-radius: 8px;
+  box-shadow: 0 16px 44px rgba(0,0,0,.5); overflow: hidden; max-height: 340px; overflow-y: auto;
+}
+.logic-search-results .sr-head { padding: 6px 10px 4px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #5c657a; }
+.logic-search-result {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 6px 10px; font-size: 11.5px; color: #b4bccd; text-align: left;
+}
+.logic-search-result:hover { background: #1e2431; color: #fff; }
+.logic-search-result .dot { width: 7px; height: 7px; border-radius: 2px; flex: none; }
+.logic-search-result .sr-cat { margin-left: auto; font-size: 9px; color: #5c657a; }
+.logic-search-empty { padding: 14px 10px; font-size: 11px; color: #7f899e; text-align: center; }
+
+.logic-topbar .btn { height: 30px; }
+.logic-topbar .icon-btn { color: #9aa3b8; }
+.logic-topbar .icon-btn:hover { background: #1b202b; color: #fff; }
+.logic-topbar .vdivider { background: #242a38; }
+.logic-toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.logic-toolbar-right .btn { color: #b4bccd; background: #1b202b; border-color: #2a3141; }
+.logic-toolbar-right .btn:hover { background: #232a38; color: #fff; }
+.logic-toolbar-right .btn.primary { color: #fff; }
+
+.logic-main { flex: 1; min-height: 0; display: flex; position: relative; }
+.logic-workspace { flex: 1; min-width: 0; position: relative; }
+#blocklyDiv { position: absolute; inset: 0; }
+
+.logic-side {
+  width: 280px; flex: none; background: #12151d; border-left: 1px solid #242a38;
+  display: flex; flex-direction: column; min-height: 0;
+  transition: width .18s var(--ease);
+}
+.logic-side.collapsed { width: 0; border-left: 0; overflow: hidden; }
+.logic-side-head { padding: 10px 12px; border-bottom: 1px solid #242a38; display: flex; align-items: center; justify-content: space-between; }
+.logic-side-head h3 { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: #7f899e; }
+.logic-side-body { flex: 1; overflow-y: auto; padding: 10px 12px 20px; }
+.logic-side-tabs { display: flex; gap: 2px; padding: 6px 8px 0; }
+.logic-side-tabs button {
+  flex: 1; height: 26px; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; color: #7f899e; border-radius: 5px;
+}
+.logic-side-tabs button.active { background: #1b202b; color: #e9ecf4; }
+.logic-help-title { font-size: 12.5px; font-weight: 700; color: #e9ecf4; display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+.logic-help-title .dot { width: 9px; height: 9px; border-radius: 3px; }
+.logic-help-desc { font-size: 11.5px; line-height: 1.6; color: #9aa3b8; }
+.logic-help-cat { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 9.5px; font-weight: 700; color: #7f899e; text-transform: uppercase; letter-spacing: .05em; }
+.logic-help-hint { margin-top: 12px; padding: 9px 10px; border-radius: 7px; background: #171b24; border: 1px solid #242a38; font-size: 10.5px; line-height: 1.5; color: #7f899e; }
+.logic-help-empty { padding: 20px 4px; text-align: center; color: #5c657a; font-size: 11px; }
+.logic-help-empty .icon { width: 24px; height: 24px; margin: 0 auto 7px; opacity: .6; }
+
+.learn-card {
+  border: 1px solid #242a38; border-radius: 8px; padding: 9px 10px; background: #171b24;
+  margin-bottom: 6px;
+}
+.learn-card strong { display: block; font-size: 11px; color: #e9ecf4; margin-bottom: 2px; }
+.learn-card p { font-size: 10.5px; color: #7f899e; line-height: 1.5; }
+
+.logic-statusbar {
+  flex: none; height: 26px; display: flex; align-items: center; gap: 14px; padding: 0 12px;
+  background: #0b0e14; border-top: 1px solid #1b202b;
+  font-size: 10px; color: #5c657a;
+}
+.logic-statusbar .dot-status { width: 6px; height: 6px; border-radius: 50%; background: #2fd39a; }
+.logic-statusbar .dot-status.error { background: #ff6680; }
+.logic-statusbar span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ---------- Blockly chrome ---------- */
+.blocklySvg { background: transparent !important; }
+.blocklyMainBackground { stroke: none !important; fill: transparent !important; }
+.blocklyToolboxDiv {
+  background: #10131a !important;
+  border-right: 1px solid #242a38 !important;
+  padding: 8px 0 !important;
+  width: 188px !important;
+  font-family: var(--font-ui) !important;
+  color: #b4bccd !important;
+}
+.blocklyToolboxCategory { margin: 1px 7px !important; border-radius: 6px; }
+.blocklyTreeRow {
+  height: 29px !important;
+  line-height: 29px !important;
+  margin: 0 0 1px !important;
+  padding: 0 9px 0 12px !important;
+  border-radius: 5px !important;
+  border-left: 0 !important;
+  font-size: 11.5px !important;
+  font-weight: 500;
+  transition: background .12s, color .12s;
+}
+.blocklyTreeRow:hover { background: #1b202b !important; }
+.blocklyTreeSelected { background: #232a3a !important; }
+.blocklyTreeRow .blocklyTreeLabel { font-family: var(--font-ui) !important; color: #aeb6c8 !important; font-size: 11.5px !important; }
+.blocklyTreeSelected .blocklyTreeLabel { color: #fff !important; font-weight: 600 !important; }
+.blocklyTreeRow .blocklyTreeIcon { display: none !important; }
+.blocklyTreeRow:not(.blocklyTreeSelected):hover { background-color: #191e29 !important; }
+.blocklyToolboxCategoryGroup { border: 0 !important; }
+
+/* Category colour strip */
+.blocklyToolboxCategory::before {
+  content: "";
+  position: absolute;
+  left: 7px; top: 8px; bottom: 8px;
+  width: 3px; border-radius: 3px;
+  background: var(--cat, #7c6cff);
+}
+.blocklyToolboxCategory { position: relative; padding-left: 8px; }
+.blocklyToolboxCategory[aria-label="Events"] { --cat: #f7b13d; }
+.blocklyToolboxCategory[aria-label="Appearance"] { --cat: #4f8cff; }
+.blocklyToolboxCategory[aria-label="Actions"] { --cat: #22c1a4; }
+.blocklyToolboxCategory[aria-label="Control"] { --cat: #a56bff; }
+.blocklyToolboxCategory[aria-label="Logic"] { --cat: #f25f8b; }
+.blocklyToolboxCategory[aria-label="Operators"] { --cat: #38bdf8; }
+.blocklyToolboxCategory[aria-label="Variables"] { --cat: #ff8a3d; }
+.blocklyToolboxCategory[aria-label="Inputs & Forms"] { --cat: #2dd4bf; }
+.blocklyToolboxCategory[aria-label="Timing"] { --cat: #eab308; }
+.blocklyToolboxCategory[aria-label="Lists & Data"] { --cat: #c084fc; }
+.blocklyToolboxCategory[aria-label="Pages"] { --cat: #60a5fa; }
+
+.blocklyFlyoutBackground { fill: #141822 !important; fill-opacity: .98 !important; }
+.blocklyFlyout { border-right: 1px solid #242a38; }
+.blocklyFlyoutLabelText { fill: #7f899e !important; font-family: var(--font-ui) !important; font-size: 11px !important; }
+.blocklyScrollbarHandle { fill: #333b4d !important; }
+.blocklyScrollbarHandle:hover { fill: #4a5468 !important; }
+.blocklyScrollbarBackground { fill: transparent !important; }
+.blocklyWidgetDiv { font-family: var(--font-ui) !important; }
+.blocklyTooltipDiv {
+  background: #1b202b !important; color: #cfd6e4 !important;
+  border: 1px solid #333b4d !important; border-radius: 7px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45) !important;
+  font-family: var(--font-ui) !important; font-size: 11px !important;
+  padding: 6px 9px !important; max-width: 260px; line-height: 1.45;
+}
+.blocklyHtmlInput {
+  background: #0b0e14 !important; color: #e9ecf4 !important;
+  border: 1px solid #7c6cff !important; border-radius: 4px !important;
+  font-family: var(--font-ui) !important;
+}
+.blocklyDropDownDiv {
+  background: #1b202b !important; border: 1px solid #333b4d !important;
+  border-radius: 7px !important; box-shadow: 0 12px 36px rgba(0,0,0,.5) !important;
+  font-family: var(--font-ui) !important;
+}
+.blocklyDropDownDiv .blocklyMenuItem { color: #cfd6e4 !important; font-size: 12px !important; }
+.blocklyDropDownDiv .blocklyMenuItem:hover, .blocklyDropDownDiv .blocklyMenuItemHighlight { background: #2a3141 !important; }
+.blocklyDropDownDiv .blocklyMenuItemCheckbox { filter: invert(.8); }
+.blocklyContextMenu {
+  background: #1b202b !important; border: 1px solid #333b4d !important; border-radius: 8px !important;
+  box-shadow: 0 16px 40px rgba(0,0,0,.5) !important; color: #cfd6e4 !important;
+  font-family: var(--font-ui) !important;
+}
+.blocklyMenuItem { color: #cfd6e4 !important; font-size: 12px !important; }
+.blocklyMenuItem:hover { background: #2a3141 !important; }
+.blocklyMenuSeparator { border-color: #333b4d !important; }
+.blocklyZoom > g { opacity: .7; }
+.blocklyZoom > g:hover { opacity: 1; }
+.zelos-renderer .blocklyText { font-family: var(--font-ui) !important; }
+.blocklyResizeSE { fill: #333b4d; }
+.blocklyTrash { opacity: .5; }
+
+/* Minimap / status decorations */
+.blockly-ws-search { display: none !important; }
+.logic-empty-hint {
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+  text-align: center; pointer-events: none; z-index: 2; max-width: 400px;
+}
+.logic-empty-hint .icon { width: 36px; height: 36px; margin: 0 auto 10px; color: #3a4152; }
+.logic-empty-hint h3 { font-size: 14px; color: #7f899e; font-weight: 600; margin-bottom: 4px; }
+.logic-empty-hint p { font-size: 11.5px; color: #5c657a; line-height: 1.55; }
+.logic-empty-hint kbd { background: #1b202b; border-color: #333b4d; color: #9aa3b8; }
+
+/* Blockly in-app override for light theme (editor stays dark by design) */
+.logic-overlay .btn.primary { background: linear-gradient(180deg, #8677ff, #6d5bfa); }
