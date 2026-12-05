@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Blockly-11.2.2-4f7dff?style=flat-square" alt="Blockly 11.2.2">
   <a href="https://github.com/gggff123/drawcode/stargazers"><img src="https://img.shields.io/github/stars/gggff123/drawcode?style=flat-square&color=f0a92e" alt="GitHub stars"></a>
   <a href="https://github.com/gggff123/drawcode/releases"><img src="https://img.shields.io/github/v/release/gggff123/drawcode?style=flat-square&color=6c5cff" alt="Latest release"></a>
+  <a href="https://github.com/gggff123/drawcode/actions/workflows/smoke.yml"><img src="https://github.com/gggff123/drawcode/actions/workflows/smoke.yml/badge.svg?branch=main" alt="Smoke test status"></a>
 </p>
 
 <p align="center">
