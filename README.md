@@ -1,34 +1,90 @@
-# DrawCode
+<p align="center">
+  <img src="docs/banner.png" alt="DrawCode — design websites, add logic, ship offline" width="100%">
+</p>
 
-DrawCode is a complete, offline visual website builder that runs in your browser. It combines a Figma-style design canvas, real drawing tools, Scratch-style block programming, responsive previews and a one-click website exporter.
+<h1 align="center">DrawCode</h1>
 
-There is no backend, no account and no cloud service. Projects are saved in your browser with IndexedDB, and exported websites are plain HTML, CSS, JavaScript and SVG that work with no internet connection.
+<p align="center">
+  <strong>A local-first visual website builder with a Figma-style canvas, real Blockly programming and standalone HTML export.</strong>
+</p>
 
-![DrawCode](https://img.shields.io/badge/runs-offline-6c5cff) ![No build step](https://img.shields.io/badge/build-none-16a37f) ![Blockly 11](https://img.shields.io/badge/Blockly-11.2.2-4f7dff)
+<p align="center">
+  <a href="https://gggff123.github.io/drawcode/"><img src="https://img.shields.io/badge/try_it-live-16a37f?style=flat-square" alt="Live demo"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/gggff123/drawcode?style=flat-square&color=6c5cff" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/runs-offline-6c5cff?style=flat-square" alt="Runs offline">
+  <img src="https://img.shields.io/badge/build-none-16a37f?style=flat-square" alt="No build step">
+  <img src="https://img.shields.io/badge/Blockly-11.2.2-4f7dff?style=flat-square" alt="Blockly 11.2.2">
+  <a href="https://github.com/gggff123/drawcode/stargazers"><img src="https://img.shields.io/github/stars/gggff123/drawcode?style=flat-square&color=f0a92e" alt="GitHub stars"></a>
+</p>
+
+<p align="center">
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#export-and-validation">Export</a> ·
+  <a href="#testing">Testing</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+---
+
+DrawCode is a complete visual website builder that runs entirely in your browser. Design on a real canvas, draw vector artwork, wire interactions with Scratch-style blocks, preview desktop/tablet/mobile, then export a site that works with **no internet connection**.
+
+There is no backend, no account and no cloud service. Projects are saved locally with IndexedDB, Blockly and JSZip are vendored into the repository, and exported websites are plain HTML, CSS, JavaScript and SVG.
+
+> **Try the live demo:** [gggff123.github.io/drawcode](https://gggff123.github.io/drawcode/) — projects are stored in your browser, not on a server.
+
+## Why DrawCode
+
+- **A real editor, not a mockup.** 37 HTML element types, true vector drawings, multi-select, resize, rotate, zoom, snapping, guides, layers, components, assets and undo/redo.
+- **Real Blockly.** The exact Blockly library, vendored locally, with 11 categories of custom website blocks, variables, loops, waits, timers and cancellation.
+- **Responsive by design.** Per-device positions, sizes, styles and visibility that compile to normal media queries.
+- **One file or one folder.** Export a single self-contained `.html` file, a hostable ZIP, or a complete editable project backup.
+- **Genuinely offline.** No CDN, no analytics, no telemetry, no runtime dependencies, no build step.
+- **Preview equals export.** The preview iframe loads the actual single-file export, so interactions you test are the ones you ship.
+
+## Screenshots
+
+![DrawCode editor](docs/screenshots/editor.png)
+
+| Templates | Visual Logic |
+| --- | --- |
+| ![Template gallery](docs/screenshots/templates.png) | ![Blockly logic editor](docs/screenshots/logic.png) |
+
+| Live preview | Export |
+| --- | --- |
+| ![Live preview](docs/screenshots/preview.png) | ![Export dialog](docs/screenshots/export.png) |
+
+| Tablet canvas (850 px) | Mobile canvas (390 px) |
+| --- | --- |
+| ![Tablet canvas](docs/screenshots/tablet.png) | ![Mobile canvas](docs/screenshots/mobile.png) |
 
 ## Quick start
 
-Requirements: Node.js 18 or newer (only used to serve static files).
+Requirements: **Node.js 18+** — only used to serve static files.
 
 ```bash
-cd D:\drawcode
+git clone https://github.com/gggff123/drawcode.git
+cd drawcode
 npm start
 ```
 
-Open **http://127.0.0.1:5173** in a modern browser.
+Open **http://127.0.0.1:5173**.
 
-The app has **no build step**. `npm start` runs `tools/serve.js`, a small static file server. You can use any static server instead, for example `npx serve .` or a VS Code Live Server. The editor must be loaded over `http://` (browser security blocks ES modules and IndexedDB on `file://`). Exported websites work directly from `file://`.
+There is **no build step and no install step for the app**. `npm start` runs `tools/serve.js`, a tiny static file server. Any static server works, for example `npx serve .` or the VS Code Live Server extension.
 
-To try the editor immediately, open the **Templates** panel and pick one of the 11 designs. The onboarding tour appears on first launch and can be skipped.
+The editor must be loaded over `http://` because browsers block ES modules and IndexedDB on `file://`. **Exported websites have no such restriction** and open directly from `file://`, a USB stick or an email attachment.
 
-## What is included
+Open the **Templates** panel to start from one of 11 complete designs. The onboarding tour appears on first launch and can be skipped.
+
+## Features
 
 ### Design canvas
 
 - 37 real HTML element types, not screenshots or flattened images.
 - Drag from the library or click to place elements at the centre of the page.
 - Multi-select with Shift-click or a marquee, then move, resize, rotate and align.
-- Snapping, smart guides, grid overlay, zoom, pan, fit-to-view and nudge with the arrow keys.
+- Snapping, smart guides, grid overlay, zoom, pan, fit-to-view and arrow-key nudging.
 - Copy, paste, duplicate, delete, group and ungroup.
 - Inline text editing by double-clicking text, headings and buttons.
 - Per-element name, lock, visibility, z-order and layer list.
@@ -37,7 +93,7 @@ To try the editor immediately, open the **Templates** panel and pick one of the 
 
 ### Drawing tools
 
-Pencil, marker, rectangle, rounded rectangle, ellipse, circle, line, arrow, polygon and drawing text. Drawings are stored as vector data and exported as real SVG. Stroke, fill, width, opacity, dashes, corner radius and polygon sides are configurable.
+Pencil, marker, rectangle, rounded rectangle, ellipse, circle, line, arrow, polygon and drawing text. Drawings are stored as vector data and exported as **real SVG**. Stroke, fill, width, opacity, dashes, corner radius and polygon sides are configurable.
 
 ### Pages and responsive design
 
@@ -53,7 +109,7 @@ Pencil, marker, rectangle, rounded rectangle, ellipse, circle, line, arrow, poly
 - Files are stored as blobs in IndexedDB and are never uploaded to a server.
 - Assign images to image elements, galleries and carousels, or use them as video posters and favicons.
 - Reusable components: select elements or drawings, save them as a component, then insert copies on any page.
-- Asset rename/delete and component rename/delete flows.
+- Asset and component rename/delete flows.
 - Full-text search in every sidebar panel.
 
 ### Visual Logic with Blockly
@@ -79,7 +135,23 @@ The Logic editor uses the real Blockly library (vendored locally), not a mock UI
 - Event scripts use stable element IDs and page IDs, so renaming things does not break behaviour.
 - Each script is persisted with the project and recompiled headlessly for preview and export.
 
-### Preview, validation and export
+### Project management
+
+- Autosave to IndexedDB with a visible save state, plus manual save.
+- Project manager to create, open, rename, duplicate, delete, import and back up websites.
+- Browser storage usage estimate.
+- Restores the last open project after a reload.
+- Startup recovery if a project record is damaged.
+
+## Templates
+
+The gallery ships with **11 complete multi-page designs**:
+
+Aurora SaaS, Atelier Studio, Saffron Restaurant, Inkwell Journal, Pulse Fitness, Lumen Photography, Northstar Advisory, Verdant Store, Summit Conference, Scholar Course and Kindred Nonprofit.
+
+Each template contains a home page plus About and Contact pages where appropriate, with real copy, drawn artwork or vector accents, responsive overrides and valid export-ready structure. Loading a template replaces the current project, so export a backup first if you need to keep it.
+
+## Export and validation
 
 - Live preview builds the **actual single-file export** in a sandboxed iframe, so what you test is what you ship.
 - Preview supports desktop, tablet and phone sizes plus a restart button.
@@ -89,14 +161,6 @@ The Logic editor uses the real Blockly library (vendored locally), not a mock UI
 - **Project backup (.json)** — complete editable project including pages, blocks, variables, components and asset data, for import on another machine.
 - Single-file navigation uses `#/slug` hash routes; the ZIP uses real `.html` files.
 - Exported sites have no external dependencies, no CDN and no analytics.
-
-### Project management
-
-- Autosave to IndexedDB with a visible save state, plus manual save.
-- Project manager to create, open, rename, duplicate, delete, import and back up websites.
-- Browser storage usage estimate.
-- Restores the last open project after a reload.
-- Startup recovery if a project record is damaged.
 
 ## Keyboard shortcuts
 
@@ -124,24 +188,17 @@ The Logic editor uses the real Blockly library (vendored locally), not a mock UI
 | `Ctrl/Cmd + wheel` | Zoom at the pointer |
 | `Shift` while drawing | Constrain lines and regular shapes |
 
-## Templates
-
-The gallery ships with 11 complete multi-page designs:
-
-Aurora SaaS, Atelier Studio, Saffron Restaurant, Inkwell Journal, Pulse Fitness, Lumen Photography, Northstar Advisory, Verdant Store, Summit Conference, Scholar Course and Kindred Nonprofit.
-
-Each template contains a home page plus About and Contact pages where appropriate, with real copy, drawn artwork or vector accents, responsive overrides and valid export-ready structure. Loading a template replaces the current project, so export a backup first if you need to keep it.
-
 ## Project structure
 
-```
+```text
 drawcode/
 ├── index.html                 App shell
 ├── package.json
+├── docs/                      README banner and screenshots
 ├── tools/
 │   └── serve.js               Static-only local server
 ├── vendor/
-│   ├── blockly/               Blockly 11.2.2 UMD build
+│   ├── blockly/               Blockly 11.2.2 UMD build + media
 │   └── jszip/                 JSZip 3.10.2
 ├── src/
 │   ├── main.js                Bootstrap, shortcuts, wiring
@@ -170,7 +227,7 @@ drawcode/
 
 ## Testing
 
-The browser smoke test starts the local server, loads a template, adds and undoes an element, compiles a block script, checks live preview, exports a single file, opens it from `file://`, follows in-page navigation, exports a ZIP and inspects its contents.
+The browser smoke test boots the app, loads a template, adds and undoes an element, compiles a Blockly script, checks live preview, exports a single file, opens it from `file://`, follows in-page navigation, exports a ZIP and inspects its contents.
 
 ```bash
 npm install      # installs playwright-core (test-only)
@@ -194,6 +251,12 @@ The application itself has no runtime dependencies; `npm install` is only needed
 - There is no cloud sync, multiplayer editing or server-side form processing. Forms can validate, read values and trigger scripts in the exported site.
 - The static server is only a convenience for local development. It executes no project code.
 
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the local workflow, code style and test expectations. Bug reports and feature ideas are best shared through [GitHub Issues](https://github.com/gggff123/drawcode/issues).
+
+If DrawCode is useful to you, **star the repository** — it helps other people find a genuinely offline website builder.
+
 ## License
 
-MIT.
+[MIT](LICENSE) © 2026 DrawCode contributors

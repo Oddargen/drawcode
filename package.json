@@ -2,19 +2,37 @@
   "name": "drawcode",
   "version": "1.0.0",
   "private": true,
-  "description": "DrawCode - an offline visual website builder with Scratch-style block programming.",
+  "description": "Offline visual website builder with a Figma-style canvas, real Blockly programming and standalone HTML/ZIP export.",
+  "homepage": "https://gggff123.github.io/drawcode/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gggff123/drawcode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gggff123/drawcode/issues"
+  },
   "scripts": {
     "start": "node tools/serve.js",
     "test": "node tests/smoke.test.js"
   },
   "keywords": [
     "website-builder",
+    "visual-editor",
+    "no-code",
     "blockly",
     "scratch",
-    "no-code",
-    "offline"
+    "figma",
+    "canvas",
+    "offline",
+    "local-first",
+    "html-export",
+    "vanilla-javascript",
+    "static-site"
   ],
   "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
   "devDependencies": {
     "playwright-core": "^1.65.2"
   }
