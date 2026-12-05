@@ -110,12 +110,8 @@ function renderInner(el, opts) {
       </div>`;
     }
     case 'button':
-    case 'submit': {
-      const isSubmit = el.type === 'submit' || p.action === 'submit';
-      const formId = p.formId ? ` form="${escapeAttr(p.formId)}"` : '';
-      const type = isSubmit ? 'submit' : 'button';
-      return `<button type="${type}"${formId} class="rc-btn-inner" data-rc-btn>${escapeHtml(p.text || 'Button')}</button>`;
-    }
+    case 'submit':
+      return `<span class="rc-btn-inner" data-rc-btn>${escapeHtml(p.text || 'Button')}</span>`;
     case 'link':
       return `<a class="rc-link-inner" ${p.pageId ? `data-rc-nav="${escapeAttr(p.pageId)}" href="${escapeAttr(pageHref(p.pageId, opts))}"` : `href="${escapeAttr(p.href || '#')}"`} ${p.target === '_blank' ? 'target="_blank" rel="noopener"' : ''} style="color:inherit;text-decoration:inherit">${escapeHtml(p.text || 'Link')}</a>`;
     case 'input':
@@ -252,7 +248,9 @@ export function renderElement(el, opts = {}) {
     if (mode === 'editor') tagAttrs.push(`onsubmit="return false"`);
   }
   if (tag === 'button') {
-    tagAttrs.push(`type="button"`);
+    const isSubmit = mode !== 'editor' && (el.type === 'submit' || p.action === 'submit');
+    tagAttrs.push(`type="${isSubmit ? 'submit' : 'button'}"`);
+    if (p.formId) tagAttrs.push(`form="${escapeAttr(p.formId)}"`);
     tagAttrs.push(`data-rc-btn-root`);
   }
 

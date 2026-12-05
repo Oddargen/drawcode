@@ -114,8 +114,9 @@ async function main() {
       const store = window.drawcode.store;
       const home = store.page;
       const heading = home.elements.find((el) => el.type === 'heading' && el.props.level === 'h1');
+      const button = home.elements.find((el) => el.type === 'button');
       const about = store.project.pages.find((p) => p.slug === 'about');
-      return { elements: home.elements.length, pages: store.project.pages.length, headingId: heading?.id, aboutId: about?.id, title: store.project.name };
+      return { elements: home.elements.length, pages: store.project.pages.length, headingId: heading?.id, buttonId: button?.id, aboutId: about?.id, title: store.project.name };
     });
     assert.equal(info.pages, 3, 'template should have three pages');
     assert.ok(info.elements > 50, 'template home page should have content');
@@ -135,7 +136,7 @@ async function main() {
     assert.equal(await page.evaluate(() => window.drawcode.store.page.elements.length), beforeAdd, 'undo should remove the new element');
 
     console.log('• compiling a Logic block script');
-    await page.evaluate((headingId) => {
+    await page.evaluate(({ headingId, buttonId }) => {
       const store = window.drawcode.store;
       store.page.scripts = store.page.scripts || {};
       store.page.scripts.workspace = {
@@ -152,8 +153,26 @@ async function main() {
           }],
         },
       };
+      const button = store.page.elements.find((el) => el.id === buttonId);
+      if (button) {
+        button.scripts = button.scripts || {};
+        button.scripts.workspace = {
+          blocks: {
+            languageVersion: 0,
+            blocks: [{
+              type: 'rc_when_clicked', x: 30, y: 30, fields: { TARGET: 'this' },
+              next: {
+                block: {
+                  type: 'rc_notify', fields: { TONE: 'success' },
+                  inputs: { MESSAGE: { shadow: { type: 'rc_text_value', fields: { TEXT: 'Smoke click' } } } },
+                },
+              },
+            }],
+          },
+        };
+      }
       store.mutate(() => {}, { label: 'Smoke test script', history: false, emit: true });
-    }, info.headingId);
+    }, info);
     await page.evaluate(() => window.drawcode.saveNow(true));
     await page.waitForTimeout(500);
 
@@ -163,6 +182,12 @@ async function main() {
     const preview = page.frameLocator('[data-preview-frame]');
     const previewHeading = await preview.locator('.rc-site-page.rc-active h1').first().textContent();
     assert.equal(previewHeading.trim(), 'DrawCode smoke test', 'block script should run in preview');
+    assert.equal(await preview.locator('.rc-site-page.rc-active button button').count(), 0, 'buttons must not be nested inside buttons');
+    if (info.buttonId) {
+      await preview.locator('.rc-site-page.rc-active button').first().click({ force: true });
+      await page.waitForTimeout(600);
+      assert.ok((await preview.locator('#rc-toast-host').innerText()).includes('Smoke click'), 'button click logic should run in preview');
+    }
     await page.locator('.preview-overlay [data-close]').click();
     await page.waitForTimeout(400);
 
