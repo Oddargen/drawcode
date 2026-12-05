@@ -142,7 +142,7 @@ export class LogicEditor {
         toolbox: buildToolbox(),
         theme: window.Blockly.Themes?.Classic,
         renderer: 'zelos',
-        media: '/vendor/blockly/media/',
+        media: new URL('../../vendor/blockly/media/', import.meta.url).href,
         grid: { spacing: 26, length: 2, colour: '#1b202b', snap: true },
         zoom: { controls: true, wheel: true, startScale: 0.85, maxScale: 2.4, minScale: 0.3, scaleSpeed: 1.12, pinch: true },
         move: { scrollbars: true, drag: true, wheel: true },
