@@ -1,0 +1,3 @@
+# Container and server config stay byte-exact (LF) on Windows checkouts.
+Dockerfile        text eol=lf
+docker/nginx.conf text eol=lf

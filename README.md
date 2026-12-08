@@ -20,8 +20,14 @@
 </p>
 
 <p align="center">
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FOddargen%2Fdrawcode"><img src="https://img.shields.io/badge/deploy-vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Deploy to Vercel"></a>
+  <a href="#docker"><img src="https://img.shields.io/badge/deploy-docker-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Deploy with Docker"></a>
+</p>
+
+<p align="center">
   <a href="#screenshots">Screenshots</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#deploy">Deploy</a> ·
   <a href="#features">Features</a> ·
   <a href="#export-and-validation">Export</a> ·
   <a href="#testing">Testing</a> ·
@@ -78,6 +84,27 @@ There is **no build step and no install step for the app**. `npm start` runs `to
 The editor must be loaded over `http://` because browsers block ES modules and IndexedDB on `file://`. **Exported websites have no such restriction** and open directly from `file://`, a USB stick or an email attachment.
 
 Open the **Templates** panel to start from one of 11 complete designs. The onboarding tour appears on first launch and can be skipped.
+
+## Deploy
+
+DrawCode is a static site with no build step, so both targets serve the repository exactly as it is: no server-side code, no database, nothing to configure.
+
+### Vercel
+
+The button above imports this repository into your Vercel account. Keep the framework preset on **Other**, leave the build command empty and the output directory at the repository root; Vercel then serves `index.html`, `src/` and `vendor/` as plain files. Visitors still create and store their projects in their own browser.
+
+### Docker
+
+The image is `nginx:alpine` with the repository copied into the web root — no Node runtime and no build step inside the container.
+
+```bash
+docker build -t drawcode .
+docker run --rm -p 8080:80 drawcode
+```
+
+Open **http://127.0.0.1:8080**. `docker/nginx.conf` enables gzip for CSS, JavaScript, JSON and SVG, sends `no-store` for `index.html` so a redeploy is picked up on reload, and sets `X-Content-Type-Options: nosniff`. `.dockerignore` keeps `node_modules`, tests and docs out of the image.
+
+Either way the editor must be loaded over `http://` or `https://` — browsers block ES modules and IndexedDB on `file://`. Put it behind HTTPS when you expose it publicly; projects live in the browser storage of whatever origin serves the app.
 
 ## Features
 
@@ -202,6 +229,9 @@ Each template contains a home page plus About and Contact pages where appropriat
 drawcode/
 ├── index.html                 App shell
 ├── package.json
+├── Dockerfile                 nginx:alpine image serving the app
+├── docker/
+│   └── nginx.conf             gzip, cache and header rules for the image
 ├── docs/                      README banner and screenshots
 ├── tools/
 │   └── serve.js               Static-only local server
