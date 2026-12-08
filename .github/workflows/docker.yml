@@ -1,0 +1,98 @@
+name: Docker image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build the image and serve the app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build --tag drawcode:ci .
+
+      - name: Start the container
+        run: docker run --detach --name drawcode-ci --publish 8080:80 drawcode:ci
+
+      - name: Wait for the container to answer
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:8080/; then
+              echo "Container answered after ${attempt}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::The container did not answer within 30s"
+          docker logs drawcode-ci || true
+          exit 1
+
+      - name: Check that the editor is served
+        run: |
+          set -euo pipefail
+          base=http://127.0.0.1:8080
+          fail() { echo "::error::$1"; exit 1; }
+
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$base/")
+          [ "$status" = 200 ] || fail "GET / returned $status"
+
+          curl --silent --fail "$base/" | grep --quiet '<title>DrawCode' \
+            || fail "index.html does not contain the app title"
+
+          for asset in src/main.js src/styles/base.css vendor/blockly/blockly_compressed.js vendor/jszip/jszip.min.js; do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$base/$asset")
+            [ "$status" = 200 ] || fail "$asset returned $status"
+          done
+
+          # ES modules only load when JavaScript is served with a JavaScript type.
+          curl --silent --head "$base/src/main.js" | tr -d '\r' \
+            | grep --extended-regexp --ignore-case --quiet '^content-type: (text|application)/javascript' \
+            || fail "src/main.js is not served as JavaScript"
+
+          curl --silent --head "$base/src/styles/base.css" | tr -d '\r' \
+            | grep --ignore-case --quiet '^content-type: text/css' \
+            || fail "base.css is not served as CSS"
+
+          echo "Editor, scripts and styles are served correctly"
+
+      - name: Check headers and compression
+        run: |
+          set -euo pipefail
+          base=http://127.0.0.1:8080
+          fail() { echo "::error::$1"; exit 1; }
+
+          headers=$(curl --silent --head "$base/" | tr -d '\r')
+          echo "$headers" | grep --ignore-case --quiet '^cache-control: no-store' \
+            || fail "index.html is missing Cache-Control: no-store"
+          echo "$headers" | grep --ignore-case --quiet '^x-content-type-options: nosniff' \
+            || fail "index.html is missing X-Content-Type-Options: nosniff"
+
+          encoding=$(curl --silent --head --header 'Accept-Encoding: gzip' "$base/src/main.js" \
+            | tr -d '\r' | grep --ignore-case '^content-encoding:' || true)
+          echo "Compression: ${encoding:-none}"
+          echo "$encoding" | grep --ignore-case --quiet gzip || fail "src/main.js was not gzip-compressed"
+
+          # Unknown paths fall back to the app shell instead of a 404.
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$base/no/such/route")
+          [ "$status" = 200 ] || fail "Unknown route returned $status instead of the app shell"
+
+          echo "Headers, compression and the index fallback behave as expected"
+
+      - name: Show container logs
+        if: always()
+        run: docker logs drawcode-ci || true
+
+      - name: Stop the container
+        if: always()
+        run: docker rm --force drawcode-ci || true
