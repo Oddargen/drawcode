@@ -1,0 +1,107 @@
+name: Release
+
+# Manual only: run it from the Actions tab (or `gh workflow run release.yml -f version=1.1.0`)
+# while main is the branch you want to release.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish, for example 1.1.0 or v1.1.0
+        required: true
+        type: string
+      prerelease:
+        description: Mark this as a pre-release
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish a GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$BRANCH" != "main" ]; then
+            echo "::error::Releases are published from main, not from $BRANCH"
+            exit 1
+          fi
+
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate the version and tag
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version="$INPUT_VERSION"
+          if ! printf '%s' "$version" | grep --extended-regexp --quiet '^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::'$version' is not a version like 1.1.0 or 1.1.0-beta.1"
+            exit 1
+          fi
+          tag="v${version#v}"
+          if git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null; then
+            echo "::error::Tag $tag already exists"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Publishing $tag from $(git rev-parse --short HEAD)"
+
+      - name: Build the static bundle
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          zip --quiet --recurse-paths "drawcode-${TAG}.zip" \
+            index.html package.json README.md LICENSE src vendor tools
+          unzip -l "drawcode-${TAG}.zip" | tail -n 1
+
+      - name: Generate the changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            --method POST \
+            --field tag_name="$TAG" \
+            --field target_commitish=main \
+            --jq .body > generated-notes.md
+          {
+            echo "Static build: \`drawcode-${TAG}.zip\` — unzip it and serve the folder, or open \`index.html\` over http. Nothing to install."
+            echo
+            echo "Container: \`docker build -t drawcode .\` then \`docker run -p 8080:80 drawcode\`."
+            echo
+            cat generated-notes.md
+          } > release-notes.md
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" "drawcode-${TAG}.zip" \
+            --target main \
+            --title "$TAG" \
+            --notes-file release-notes.md \
+            "${flags[@]}"
+          gh release view "$TAG" --json url --jq .url | tee -a "$GITHUB_STEP_SUMMARY"
