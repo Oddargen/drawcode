@@ -7,6 +7,10 @@ const SHORTCUTS = [
   { group: 'Editing', rows: [
     ['Undo', ['Ctrl', 'Z']], ['Redo', ['Ctrl', 'Y']], ['Copy', ['Ctrl', 'C']], ['Paste', ['Ctrl', 'V']],
     ['Duplicate', ['Ctrl', 'D']], ['Delete selection', ['Del']], ['Select all', ['Ctrl', 'A']], ['Save project', ['Ctrl', 'S']],
+    ['Copy style', ['Ctrl', 'Alt', 'C']], ['Paste style', ['Ctrl', 'Alt', 'V']],
+  ]},
+  { group: 'Workspace', rows: [
+    ['Command palette', ['Ctrl', 'K']], ['Elements panel', ['Ctrl', 'Alt', 'L']], ['Inspector', ['Ctrl', 'Alt', 'R']],
   ]},
   { group: 'Canvas', rows: [
     ['Pan canvas', ['Space', 'drag']], ['Zoom', ['Ctrl', 'wheel']], ['Fit page', ['Shift', '1']],

@@ -22,6 +22,7 @@ export class Store extends Emitter {
     this.lastSavedAt = null;
     this.history = new History();
     this.clipboard = null;
+    this.styleClipboard = null;
     this.assetUrls = new Map();
     this.assetBlobs = new Map();
     this.drawSettings = {
@@ -268,6 +269,60 @@ export class Store extends Emitter {
   selectedAny() {
     if (this.selection.length !== 1) return null;
     return elementById(this.project, this.selection[0]);
+  }
+
+  /* ---------------- Style clipboard ---------------- */
+  copyStyle() {
+    const entity = this.selectedAny();
+    if (!entity || entity.kind === 'drawing' || !entity.style) return false;
+    this.styleClipboard = deepClone(entity.style);
+    return true;
+  }
+
+  pasteStyle() {
+    if (!this.styleClipboard) return false;
+    const targets = this.page.elements.filter((el) => this.selection.includes(el.id));
+    if (!targets.length) return false;
+    const style = this.styleClipboard;
+    this.mutate((project) => {
+      for (const target of targets) {
+        const real = elementById(project, target.id);
+        if (real) real.style = deepClone(style);
+      }
+    }, { label: 'Paste style', ids: targets.map((el) => el.id) });
+    return true;
+  }
+
+  /* ---------------- Stack order ---------------- */
+  bringSelectionToFront() {
+    const entities = this.selectedEntities();
+    if (!entities.length) return false;
+    const ids = new Set(this.selection);
+    this.mutate((project, store) => {
+      const all = [...store.page.elements, ...(store.page.drawings || [])];
+      let maxZ = Math.max(0, ...all.filter((x) => !ids.has(x.id)).map((x) => x.z || 0));
+      for (const entity of entities) {
+        const real = elementById(project, entity.id);
+        if (real) real.z = ++maxZ;
+      }
+    }, { label: 'Bring to front', ids: this.selection });
+    return true;
+  }
+
+  sendSelectionToBack() {
+    const entities = this.selectedEntities();
+    if (!entities.length) return false;
+    const ids = new Set(this.selection);
+    this.mutate((project, store) => {
+      const all = [...store.page.elements, ...(store.page.drawings || [])];
+      const others = all.filter((x) => !ids.has(x.id)).map((x) => x.z || 0);
+      let minZ = others.length ? Math.min(...others) : 2;
+      for (const entity of entities) {
+        const real = elementById(project, entity.id);
+        if (real) real.z = Math.max(1, --minZ);
+      }
+    }, { label: 'Send to back', ids: this.selection });
+    return true;
   }
 
   /* ---------------- Clipboard ---------------- */

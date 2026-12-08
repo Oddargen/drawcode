@@ -224,6 +224,10 @@ export class PropertiesPanel {
         ${field('Decoration', selectControl('data-style', 'textDecoration', s.textDecoration || 'none', [['None', 'none'], ['Underline', 'underline'], ['Line through', 'line-through']]))}
         ${field('Case', selectControl('data-style', 'textTransform', s.textTransform || 'none', [['Normal', 'none'], ['UPPER', 'uppercase'], ['lower', 'lowercase'], ['Capitalise', 'capitalize']]))}
       </div>
+      <div class="prop-grid">
+        <button class="btn small" data-action="copy-style" title="Copy style (Ctrl+Alt+C)">${icon('copy')}<span>Copy style</span></button>
+        <button class="btn small" data-action="paste-style" title="Paste style (Ctrl+Alt+V)">${icon('clipboard')}<span>Paste style</span></button>
+      </div>
     `, true, 'palette');
   }
 
@@ -834,18 +838,16 @@ export class PropertiesPanel {
         store.duplicateSelection();
         break;
       case 'bring-front':
-        if (entity) store.mutate((project, s) => {
-          const all = [...s.page.elements, ...(s.page.drawings || [])];
-          const maxZ = Math.max(0, ...all.filter((x) => x.id !== entity.id).map((x) => x.z || 0));
-          entity.z = maxZ + 1;
-        }, { label: 'Bring to front', ids: [entity.id] });
+        store.bringSelectionToFront();
         break;
       case 'send-back':
-        if (entity) store.mutate((project, s) => {
-          const all = [...s.page.elements, ...(s.page.drawings || [])];
-          const minZ = Math.min(Infinity, ...all.filter((x) => x.id !== entity.id).map((x) => x.z || 0));
-          entity.z = Math.max(1, (Number.isFinite(minZ) ? minZ : 2) - 1);
-        }, { label: 'Send to back', ids: [entity.id] });
+        store.sendSelectionToBack();
+        break;
+      case 'copy-style':
+        toast(store.copyStyle() ? 'Style copied. Paste it onto another element.' : 'Select an element to copy its style.', { tone: 'info', duration: 1700 });
+        break;
+      case 'paste-style':
+        toast(store.pasteStyle() ? 'Style applied.' : 'Copy a style first.', { tone: 'info', duration: 1500 });
         break;
       case 'reset-overrides':
         if (entity) store.mutate((project, s) => clearResponsive(entity, s.device), { label: 'Reset overrides', ids: [entity.id] });

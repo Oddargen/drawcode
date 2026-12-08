@@ -92,6 +92,9 @@ Open the **Templates** panel to start from one of 11 complete designs. The onboa
 - Per-element name, lock, visibility, z-order and layer list.
 - Undo/redo with gesture coalescing (up to 80 steps).
 - Warm bone light UI by default, with a matching dark theme toggle.
+- Command palette (`Ctrl + K`) that searches every editor action, element and panel.
+- Copy a style from one element and paste it onto another element or a whole selection.
+- Collapsible elements panel and inspector, so the canvas keeps the room in small windows.
 
 ### Drawing tools
 
@@ -173,6 +176,9 @@ Each template contains a home page plus About and Contact pages where appropriat
 | `Ctrl/Cmd + C` / `V` / `D` | Copy / paste / duplicate |
 | `Ctrl/Cmd + A` | Select all |
 | `Ctrl/Cmd + G` | Group selection |
+| `Ctrl/Cmd + Alt + C` / `V` | Copy / paste style onto the selection |
+| `Ctrl/Cmd + K` | Command palette |
+| `Ctrl/Cmd + Alt + L` / `R` | Show or hide the elements panel / inspector |
 | `Ctrl/Cmd + Shift + G` | Ungroup |
 | `Ctrl/Cmd + 0` | Reset zoom to 100% |
 | `Ctrl/Cmd + +` / `-` | Zoom in / out |

@@ -64,6 +64,14 @@
   position: relative;
 }
 
+/* Panels can be hidden from the canvas toolbar or with Ctrl+Alt+L / R. */
+#app.hide-left .leftbar,
+#app.hide-left .splitter[data-side="left"],
+#app.hide-right .rightbar,
+#app.hide-right .splitter[data-side="right"] {
+  display: none;
+}
+
 .leftbar {
   display: flex;
   flex: none;
