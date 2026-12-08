@@ -135,8 +135,8 @@ function contentFor(tab, store) {
   if (tab === 'about') {
     return `
       <div class="flex" style="gap:12px;align-items:center;margin-bottom:12px">
-        <div style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#7c6cff,#4f8cff);color:#fff">${icon('sparkles')}</div>
-        <div><div style="font-size:15px;font-weight:800">DrawCode</div><div style="font-size:11px;color:var(--faint)">Visual website builder · v1.0</div></div>
+        <div style="width:46px;height:46px;border-radius:var(--radius);display:grid;place-items:center;background:var(--panel-3);border:1px solid var(--border);color:var(--text-dim)">${icon('sparkles')}</div>
+        <div><div style="font-family:var(--font-display);font-size:19px;font-weight:500;letter-spacing:-.02em">DrawCode</div><div style="font-size:11px;color:var(--faint)">Visual website builder · v1.0</div></div>
       </div>
       <p style="font-size:12px;line-height:1.65;color:var(--text-dim)">DrawCode combines a design canvas, a Scratch-style programming editor and a self-contained website exporter. It runs entirely in your browser. Your websites and files never leave this computer unless you export and share them.</p>
       <div class="dialog-note">${icon('check-circle')}<div><b>No accounts. No cloud. No paid APIs.</b> Works offline after installation.</div></div>

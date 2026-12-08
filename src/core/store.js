@@ -34,7 +34,7 @@ export class Store extends Emitter {
       radius: 8,
       polygonSides: 5,
     };
-    this.settingsTheme = localStorage.getItem('drawcode.theme') || 'dark';
+    this.settingsTheme = localStorage.getItem('drawcode.theme') || 'light';
     this._gestureDepth = 0;
   }
 
@@ -243,11 +243,20 @@ export class Store extends Emitter {
     this.select(ids);
   }
 
+  /* Returns the selected elements and drawings themselves, not copies, so panels
+     that edit them (position, size, style, content) change the project model. */
   selectedEntities() {
     const ids = new Set(this.selection);
-    const elements = this.page.elements.filter((e) => ids.has(e.id)).map((el) => ({ ...el, kind: 'element' }));
-    const drawings = (this.page.drawings || []).filter((d) => ids.has(d.id)).map((d) => ({ ...d, kind: 'drawing' }));
-    return [...elements, ...drawings];
+    const entities = [];
+    for (const el of this.page.elements) {
+      if (!ids.has(el.id)) continue;
+      if (el.kind !== 'element') {
+        Object.defineProperty(el, 'kind', { value: 'element', enumerable: false, configurable: true, writable: true });
+      }
+      entities.push(el);
+    }
+    for (const d of this.page.drawings || []) if (ids.has(d.id)) entities.push(d);
+    return entities;
   }
 
   selectedElement() {
