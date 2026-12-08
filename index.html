@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="src/styles/panels.css">
   <link rel="stylesheet" href="src/styles/blockly-theme.css">
   <link rel="stylesheet" href="src/styles/overlays.css">
+  <link rel="stylesheet" href="src/styles/palette.css">
 </head>
 <body>
   <div id="app">
@@ -52,6 +53,7 @@
           <button data-device="mobile" title="Mobile canvas" data-icon="mobile"></button>
         </div>
         <span class="vdivider"></span>
+        <button class="icon-btn" id="btnPalette" title="Command palette (Ctrl+K)" data-icon="command"></button>
         <button class="btn ghost" id="btnLogic" title="Open visual programming"><span data-icon="blocks"></span><span>Logic</span></button>
         <button class="btn primary" id="btnRun" title="Run website preview"><span data-icon="play"></span><span>Run</span></button>
         <button class="btn ghost" id="btnExport" title="Export website"><span data-icon="download"></span><span>Export</span></button>
@@ -95,6 +97,7 @@
       <main class="workspace" id="workspace">
         <div class="canvas-topbar">
           <div class="canvas-tools">
+            <button class="icon-btn small" id="btnPanelLeft" title="Hide elements panel (Ctrl+Alt+L)" data-icon="panel-left"></button>
             <button class="chip active" id="toolSelect" data-tool="select" title="Select tool (V)"><span data-icon="cursor"></span>Select</button>
             <button class="chip" id="toolHand" data-tool="hand" title="Pan tool (H)"><span data-icon="hand"></span>Hand</button>
             <button class="chip" id="toolDraw" data-tool="draw" title="Draw tool (P)"><span data-icon="pen"></span>Draw</button>
@@ -107,6 +110,7 @@
             <button class="zoom-label" id="zoomLabel" title="Reset zoom">100%</button>
             <button class="icon-btn small" id="btnZoomIn" title="Zoom in" data-icon="plus"></button>
             <button class="icon-btn small" id="btnZoomFit" title="Fit page" data-icon="maximize"></button>
+            <button class="icon-btn small" id="btnPanelRight" title="Hide inspector (Ctrl+Alt+R)" data-icon="panel-right"></button>
           </div>
         </div>
 

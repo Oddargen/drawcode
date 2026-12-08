@@ -11,7 +11,9 @@ import { ProjectManager } from './ui/project-manager.js';
 import { openExportDialog } from './ui/export-dialog.js';
 import { openSettingsDialog } from './ui/settings.js';
 import { openHelpDialog } from './ui/help.js';
+import { openCommandPalette } from './ui/command-palette.js';
 import { startTour } from './ui/onboarding.js';
+import { openTemplatesDialog } from './templates/templates.js';
 import { hydrateIcons, icon } from './ui/icons.js';
 import { toast, closeTopModal } from './ui/dialog.js';
 import {
@@ -44,6 +46,95 @@ function applyTheme(theme) {
 function toggleTheme() {
   store.setTheme(store.settingsTheme === 'dark' ? 'light' : 'dark');
 }
+
+/* ---------------- Panels and layout ---------------- */
+
+const PANEL_KEY = 'drawcode.panels';
+const panelState = { left: false, right: false };
+
+function initPanels() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(PANEL_KEY) || 'null'); } catch { saved = null; }
+  if (saved && typeof saved === 'object') {
+    panelState.left = !!saved.left;
+    panelState.right = !!saved.right;
+  } else {
+    // Narrow windows start with both panels collapsed so the canvas keeps the room.
+    const narrow = window.innerWidth < 1000;
+    panelState.left = narrow;
+    panelState.right = narrow;
+  }
+  applyPanels();
+}
+
+function applyPanels() {
+  const app = $('app');
+  if (app) {
+    app.classList.toggle('hide-left', panelState.left);
+    app.classList.toggle('hide-right', panelState.right);
+  }
+  const left = $('btnPanelLeft');
+  const right = $('btnPanelRight');
+  if (left) {
+    left.classList.toggle('active', !panelState.left);
+    left.title = `${panelState.left ? 'Show' : 'Hide'} elements panel (Ctrl+Alt+L)`;
+  }
+  if (right) {
+    right.classList.toggle('active', !panelState.right);
+    right.title = `${panelState.right ? 'Show' : 'Hide'} inspector (Ctrl+Alt+R)`;
+  }
+}
+
+function setPanelHidden(side, hidden) {
+  panelState[side] = hidden;
+  try { localStorage.setItem(PANEL_KEY, JSON.stringify(panelState)); } catch { /* storage disabled */ }
+  applyPanels();
+  requestAnimationFrame(() => canvas?.fitToView());
+}
+
+function togglePanel(side) { setPanelHidden(side, !panelState[side]); }
+function showPanel(side) { if (panelState[side]) setPanelHidden(side, false); }
+
+/* ---------------- Styles and commands ---------------- */
+
+function copyStyle() {
+  const ok = store.copyStyle();
+  toast(ok ? 'Style copied. Paste it onto another element.' : 'Select an element to copy its style.', { tone: ok ? 'success' : 'info', duration: 1700 });
+}
+
+function pasteStyle() {
+  const ok = store.pasteStyle();
+  toast(ok ? 'Style applied.' : 'Copy a style first.', { tone: ok ? 'success' : 'info', duration: 1500 });
+}
+
+function openLogic() {
+  const selected = store.selectedAny();
+  if (selected) logic?.open('element', selected.id);
+  else logic?.open('page', store.currentPageId);
+}
+
+function paletteContext() {
+  return {
+    store,
+    canvas,
+    leftPanel,
+    showPanel,
+    togglePanel,
+    copyStyle,
+    pasteStyle,
+    toggleTheme,
+    save: () => projectManager?.saveNow(true),
+    openPreview: () => preview?.open(),
+    openExport: () => openExportDialog(store),
+    openLogic,
+    openProjects: () => projectManager?.openManager(),
+    openSettings: () => openSettingsDialog(store),
+    openHelp: (tab) => openHelpDialog(store, tab ? { tab } : {}),
+    openTemplates: () => openTemplatesDialog(store),
+  };
+}
+
+function openPalette() { openCommandPalette(paletteContext()); }
 
 /* ---------------- Toolbar state ---------------- */
 
@@ -140,6 +231,7 @@ function overlaysOpen() {
     modal: !!document.querySelector('.modal-backdrop'),
     preview: !!document.querySelector('.preview-overlay'),
     tour: !!document.querySelector('.tour-backdrop'),
+    palette: !!document.querySelector('.palette-backdrop'),
   };
 }
 
@@ -162,6 +254,11 @@ function onKeyDown(e) {
     return;
   }
   if (state.logic || state.preview) return;
+  if (mod && lower === 'k' && !state.modal && !state.tour) {
+    e.preventDefault();
+    openPalette();
+    return;
+  }
   if (state.tour) {
     if (key === 'Escape') document.getElementById('tourRoot').innerHTML = '';
     return;
@@ -170,7 +267,7 @@ function onKeyDown(e) {
     if (key === 'Escape') { e.preventDefault(); closeTopModal(); }
     return;
   }
-  if (typing) return;
+  if (state.palette || typing) return;
 
   if (mod) {
     switch (lower) {
@@ -183,11 +280,19 @@ function onKeyDown(e) {
         store.redo();
         return;
       case 'c':
+        if (e.altKey) { e.preventDefault(); copyStyle(); return; }
         if (store.selection.length) { e.preventDefault(); store.copySelection(); }
         return;
       case 'v':
+        if (e.altKey) { e.preventDefault(); pasteStyle(); return; }
         e.preventDefault();
         if (!store.pasteClipboard(20)) toast('Nothing to paste yet.', { tone: 'info', duration: 1500 });
+        return;
+      case 'l':
+        if (e.altKey) { e.preventDefault(); togglePanel('left'); }
+        return;
+      case 'r':
+        if (e.altKey) { e.preventDefault(); togglePanel('right'); }
         return;
       case 'd':
         e.preventDefault();
@@ -283,11 +388,10 @@ function bindToolbar() {
   $('btnExport')?.addEventListener('click', () => openExportDialog(store));
   $('btnSettings')?.addEventListener('click', () => openSettingsDialog(store));
   $('btnHelp')?.addEventListener('click', () => openHelpDialog(store));
-  $('btnLogic')?.addEventListener('click', () => {
-    const selected = store.selectedAny();
-    if (selected) logic?.open('element', selected.id);
-    else logic?.open('page', store.currentPageId);
-  });
+  $('btnLogic')?.addEventListener('click', () => openLogic());
+  $('btnPalette')?.addEventListener('click', () => openPalette());
+  $('btnPanelLeft')?.addEventListener('click', () => togglePanel('left'));
+  $('btnPanelRight')?.addEventListener('click', () => togglePanel('right'));
 
   document.querySelectorAll('#deviceSwitch [data-device]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -387,6 +491,7 @@ async function restoreSession() {
 async function boot() {
   hydrateIcons(document);
   applyTheme(store.settingsTheme);
+  initPanels();
 
   canvas = new CanvasEngine(store).mount();
   leftPanel = new LeftPanel(store, canvas).mount();
@@ -405,6 +510,10 @@ async function boot() {
     store, canvas, leftPanel, properties, logic, preview, projectManager,
     saveNow: (silent) => projectManager?.saveNow(silent),
     openExport: () => openExportDialog(store),
+    openPalette,
+    togglePanel,
+    copyStyle,
+    pasteStyle,
   };
 
   bindStoreEvents();
