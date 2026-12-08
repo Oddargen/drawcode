@@ -34,7 +34,7 @@ export class Store extends Emitter {
       radius: 8,
       polygonSides: 5,
     };
-    this.settingsTheme = localStorage.getItem('drawcode.theme') || 'dark';
+    this.settingsTheme = localStorage.getItem('drawcode.theme') || 'light';
     this._gestureDepth = 0;
   }
 

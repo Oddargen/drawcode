@@ -23,9 +23,9 @@
   contain: layout style;
 }
 .page-content.editor-mode .rc-el { cursor: default; }
-.page-content.editor-mode .rc-el:hover { box-shadow: 0 0 0 1px var(--accent-line); }
+.page-content.editor-mode .rc-el:hover { box-shadow: 0 0 0 1px var(--select-line); }
 .page-content.editor-mode .rc-el[data-locked="1"] { cursor: not-allowed; }
-.page-content.editor-mode .rc-el.rc-selected { box-shadow: 0 0 0 1px var(--accent); }
+.page-content.editor-mode .rc-el.rc-selected { box-shadow: 0 0 0 1px var(--select); }
 
 /* Base website-element reset used only inside the editor canvas. The exported
    site ships its own equivalent reset so previews and exports match. */
@@ -57,11 +57,11 @@
 
 /* Inline editing */
 .rc-el[contenteditable="true"] {
-  outline: 2px solid var(--accent) !important;
+  outline: 2px solid var(--select) !important;
   outline-offset: 0;
   cursor: text;
   user-select: text;
-  background: color-mix(in srgb, var(--accent-soft) 50%, transparent);
+  background: color-mix(in srgb, var(--select-soft) 50%, transparent);
 }
 .rc-el [contenteditable="true"] { outline: none; }
 
@@ -72,15 +72,14 @@
 .rc-navbar-links a { opacity: .78; font-size: .9em; font-weight: 500; }
 .rc-navbar-links a:hover { opacity: 1; }
 .rc-form-editor {
-  outline: 1.5px dashed rgba(124, 108, 255, .55);
+  outline: 1px dashed var(--select-line);
   outline-offset: -1px;
-  background-image: linear-gradient(135deg, rgba(124,108,255,.04) 25%, transparent 25%, transparent 50%, rgba(124,108,255,.04) 50%, rgba(124,108,255,.04) 75%, transparent 75%);
-  background-size: 18px 18px;
+  background: var(--select-soft);
 }
 .rc-form-label {
   position: absolute; top: 5px; left: 8px;
   font: 700 9px/1 "Segoe UI", sans-serif; letter-spacing: .05em; text-transform: uppercase;
-  color: rgba(124,108,255,.85); pointer-events: none;
+  color: var(--select); pointer-events: none;
 }
 .rc-modal { border-radius: 12px; }
 .rc-modal.is-open { display: flex !important; }
@@ -167,11 +166,11 @@ textarea.rc-textarea-el:focus { border-color: #6c5cff; box-shadow: 0 0 0 3px rgb
 }
 .sel-box {
   position: absolute;
-  border: calc(1.5px / var(--zoom)) solid var(--accent);
+  border: calc(1.5px / var(--zoom)) solid var(--select);
   pointer-events: none;
-  box-shadow: 0 0 0 calc(1px / var(--zoom)) rgba(0, 0, 0, .2);
+  box-shadow: 0 0 0 calc(1px / var(--zoom)) rgba(26, 26, 24, .12);
 }
-.sel-box.secondary { border-style: dashed; border-color: color-mix(in srgb, var(--accent) 65%, transparent); }
+.sel-box.secondary { border-style: dashed; border-color: color-mix(in srgb, var(--select) 65%, transparent); }
 .sel-label {
   position: absolute;
   top: calc(-20px / var(--zoom));
@@ -179,7 +178,7 @@ textarea.rc-textarea-el:focus { border-color: #6c5cff; box-shadow: 0 0 0 3px rgb
   height: calc(16px / var(--zoom));
   display: flex; align-items: center; gap: calc(3px / var(--zoom));
   padding: 0 calc(5px / var(--zoom));
-  background: var(--accent);
+  background: var(--select);
   color: #fff;
   font-size: calc(9px / var(--zoom));
   font-weight: 700;
@@ -193,7 +192,7 @@ textarea.rc-textarea-el:focus { border-color: #6c5cff; box-shadow: 0 0 0 3px rgb
   right: 0;
   height: calc(14px / var(--zoom));
   padding: 0 calc(4px / var(--zoom));
-  background: var(--accent);
+  background: var(--select);
   color: #fff;
   font-size: calc(8.5px / var(--zoom));
   font-weight: 600;
@@ -208,12 +207,12 @@ textarea.rc-textarea-el:focus { border-color: #6c5cff; box-shadow: 0 0 0 3px rgb
   height: calc(9px / var(--zoom));
   margin: calc(-4.5px / var(--zoom)) 0 0 calc(-4.5px / var(--zoom));
   background: var(--panel);
-  border: calc(1.5px / var(--zoom)) solid var(--accent);
+  border: calc(1.5px / var(--zoom)) solid var(--select);
   border-radius: calc(2px / var(--zoom));
   pointer-events: auto;
   z-index: 2;
 }
-.handle:hover { background: var(--accent); }
+.handle:hover { background: var(--select); }
 .handle[data-h="nw"], .handle[data-h="se"] { cursor: nwse-resize; }
 .handle[data-h="ne"], .handle[data-h="sw"] { cursor: nesw-resize; }
 .handle[data-h="n"], .handle[data-h="s"] { cursor: ns-resize; }
@@ -233,7 +232,7 @@ textarea.rc-textarea-el:focus { border-color: #6c5cff; box-shadow: 0 0 0 3px rgb
   top: calc(-20px / var(--zoom));
   width: calc(1px / var(--zoom));
   height: calc(20px / var(--zoom));
-  background: var(--accent);
+  background: var(--select);
   pointer-events: none;
 }
 .sel-box.hide-handles .handle { display: none; }
@@ -246,15 +245,15 @@ textarea.rc-textarea-el:focus { border-color: #6c5cff; box-shadow: 0 0 0 3px rgb
   pointer-events: none;
   display: none;
   background-image:
-    linear-gradient(to right, rgba(124, 108, 255, .10) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(124, 108, 255, .10) 1px, transparent 1px);
+    linear-gradient(to right, rgba(26, 26, 24, .10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(26, 26, 24, .10) 1px, transparent 1px);
   background-size: var(--grid-size, 20px) var(--grid-size, 20px);
 }
 .grid-overlay.visible { display: block; }
 .guides { position: absolute; inset: 0; z-index: 950; pointer-events: none; }
 .guide {
   position: absolute;
-  background: #ff4d8d;
+  background: var(--guide);
   pointer-events: none;
 }
 .guide.v { width: calc(1px / var(--zoom)); top: 0; bottom: 0; }
@@ -264,13 +263,13 @@ textarea.rc-textarea-el:focus { border-color: #6c5cff; box-shadow: 0 0 0 3px rgb
   position: absolute;
   width: calc(3px / var(--zoom)); height: calc(3px / var(--zoom));
   border-radius: 50%;
-  background: #ff4d8d;
+  background: var(--guide);
   left: calc(-1px / var(--zoom)); top: calc(-1px / var(--zoom));
 }
 .marquee {
   position: absolute;
-  border: calc(1px / var(--zoom)) solid var(--accent);
-  background: rgba(124, 108, 255, .10);
+  border: calc(1px / var(--zoom)) solid var(--select);
+  background: var(--select-soft);
   z-index: 940;
   pointer-events: none;
   display: none;
@@ -293,7 +292,7 @@ textarea.rc-textarea-el:focus { border-color: #6c5cff; box-shadow: 0 0 0 3px rgb
 .rc-drawing { position: absolute; pointer-events: none; }
 .rc-drawing svg { overflow: visible; display: block; }
 .page-content.editor-mode .rc-drawing { pointer-events: auto; }
-.page-content.editor-mode .rc-drawing:hover { outline: calc(1px / var(--zoom)) dashed var(--accent-line); outline-offset: 0; }
+.page-content.editor-mode .rc-drawing:hover { outline: calc(1px / var(--zoom)) dashed var(--select-line); outline-offset: 0; }
 
 /* Contextual hint when dragging over elements */
-.canvas-scroll.drop-target { box-shadow: inset 0 0 0 2px var(--accent-line); }
+.canvas-scroll.drop-target { box-shadow: inset 0 0 0 2px var(--select-line); }

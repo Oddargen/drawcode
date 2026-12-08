@@ -137,13 +137,14 @@ export class LogicEditor {
   injectWorkspace() {
     const target = this.overlay.querySelector('#blocklyDiv');
     this.loading = true;
+    const gridColour = getComputedStyle(document.documentElement).getPropertyValue('--canvas-dots').trim() || '#e5e3dc';
     try {
       this.workspace = window.Blockly.inject(target, {
         toolbox: buildToolbox(),
         theme: window.Blockly.Themes?.Classic,
         renderer: 'zelos',
         media: new URL('../../vendor/blockly/media/', import.meta.url).href,
-        grid: { spacing: 26, length: 2, colour: '#1b202b', snap: true },
+        grid: { spacing: 26, length: 2, colour: gridColour, snap: true },
         zoom: { controls: true, wheel: true, startScale: 0.85, maxScale: 2.4, minScale: 0.3, scaleSpeed: 1.12, pinch: true },
         move: { scrollbars: true, drag: true, wheel: true },
         trashcan: true,
@@ -458,8 +459,8 @@ export class LogicEditor {
       const vars = store.project.variables;
       body.innerHTML = `
         <div class="stack">
-          ${vars.length ? vars.map((v) => `<div class="prop-inline" style="padding:7px 9px;border:1px solid #2a3141;border-radius:7px;background:#171b24;margin-bottom:5px">
-            <span><b>${escapeHtml(v.name)}</b><span style="color:#7f899e;font-size:10px;margin-left:7px">${v.scope === 'global' ? 'Global' : 'Element'}</span></span>
+          ${vars.length ? vars.map((v) => `<div class="prop-inline" style="padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-xs);background:var(--panel-2);margin-bottom:5px">
+            <span><b>${escapeHtml(v.name)}</b><span style="color:var(--muted);font-size:10px;margin-left:7px">${v.scope === 'global' ? 'Global' : 'Element'}</span></span>
             <span style="display:flex;gap:2px">
               <button class="icon-btn small" data-rename="${v.id}" title="Rename">${icon('pencil')}</button>
               <button class="icon-btn small" data-del="${v.id}" title="Delete">${icon('trash')}</button>

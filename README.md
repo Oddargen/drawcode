@@ -91,7 +91,7 @@ Open the **Templates** panel to start from one of 11 complete designs. The onboa
 - Inline text editing by double-clicking text, headings and buttons.
 - Per-element name, lock, visibility, z-order and layer list.
 - Undo/redo with gesture coalescing (up to 80 steps).
-- Dark UI by default with a light theme toggle.
+- Warm bone light UI by default, with a matching dark theme toggle.
 
 ### Drawing tools
 
