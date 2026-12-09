@@ -195,6 +195,18 @@ The Logic editor uses the real Blockly library (vendored locally), not a mock UI
 - Event scripts use stable element IDs and page IDs, so renaming things does not break behaviour.
 - Each script is persisted with the project and recompiled headlessly for preview and export.
 
+### Scripting with Drawzee and Python
+
+Switch the Logic panel to **Drawzee** or **Python** to write scripts instead of
+blocks. Both languages get syntax highlighting, autocomplete with signatures,
+line errors, line numbers, formatting, breakpoints, a variables panel and a live
+stage. Drawzee has its own lexer, parser and interpreter, and the Python subset
+compiles to the same syntax tree, so one graphics API serves both:
+`draw.*`, `animation.*`, `input.*`, `events.*`, `math.*` and `physics.*`.
+Scripts are saved per language and per target, run sandboxed, and stop on a step
+or time limit. See [docs/drawzee.md](docs/drawzee.md) for the language reference
+and the limits.
+
 ### Project management
 
 - Autosave to IndexedDB with a visible save state, plus manual save.

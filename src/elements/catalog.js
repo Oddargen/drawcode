@@ -147,7 +147,7 @@ export function createElement(type, opts = {}) {
     locked: false,
     groupId: null,
     componentId: null,
-    scripts: { workspace: null },
+    scripts: { workspace: null, code: { drawzee: '', python: '' }, language: 'drawzee' },
   };
   for (const key of ['x', 'y', 'w', 'h', 'rotation', 'z']) {
     if (opts[key] !== undefined) base[key] = opts[key];
@@ -179,7 +179,7 @@ export function createDrawing(type, opts = {}) {
     groupId: opts.groupId || null,
     visible: true,
     locked: false,
-    scripts: { workspace: null },
+    scripts: { workspace: null, code: { drawzee: '', python: '' }, language: 'drawzee' },
   };
   return base;
 }

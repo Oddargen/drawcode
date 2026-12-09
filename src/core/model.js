@@ -7,6 +7,14 @@ export const PROJECT_VERSION = 1;
 export const DEFAULT_BREAKPOINTS = { tablet: 1024, mobile: 640 };
 export const DEVICE_WIDTHS = { desktop: 1200, tablet: 850, mobile: 390 };
 
+export function normalizeScriptBucket(bucket) {
+  const out = bucket && typeof bucket === 'object' ? bucket : { workspace: null };
+  out.workspace = out.workspace || null;
+  out.code = { drawzee: '', python: '', ...(out.code || {}) };
+  out.language = out.language === 'python' ? 'python' : 'drawzee';
+  return out;
+}
+
 export function createProject(name = 'Untitled Website') {
   const project = {
     version: PROJECT_VERSION,
@@ -31,7 +39,8 @@ export function createProject(name = 'Untitled Website') {
     variables: [],
     assets: [],
     components: [],
-    globalScripts: { workspace: null },
+    globalScripts: normalizeScriptBucket(null),
+    modules: [],
   };
   const page = createPage('Home', { isHome: true, slug: 'index' });
   project.pages.push(page);
@@ -51,7 +60,7 @@ export function createPage(name = 'Page', opts = {}) {
     metaDescription: opts.metaDescription || '',
     elements: opts.elements || [],
     drawings: opts.drawings || [],
-    scripts: opts.scripts || { workspace: null },
+    scripts: normalizeScriptBucket(opts.scripts),
   };
 }
 
@@ -200,7 +209,8 @@ export function normalizeProject(raw) {
   project.variables = Array.isArray(project.variables) ? project.variables : [];
   project.assets = Array.isArray(project.assets) ? project.assets : [];
   project.components = Array.isArray(project.components) ? project.components : [];
-  project.globalScripts = project.globalScripts || { workspace: null };
+  project.globalScripts = normalizeScriptBucket(project.globalScripts);
+  project.modules = Array.isArray(project.modules) ? project.modules : [];
   if (!project.pages.length) project.pages.push(createPage('Home', { isHome: true, slug: 'index' }));
   if (!project.pages.some((p) => p.isHome)) project.pages[0].isHome = true;
 
@@ -215,7 +225,7 @@ export function normalizeProject(raw) {
     page.background = page.background || '#ffffff';
     page.elements = Array.isArray(page.elements) ? page.elements : [];
     page.drawings = Array.isArray(page.drawings) ? page.drawings : [];
-    page.scripts = page.scripts || { workspace: null };
+    page.scripts = normalizeScriptBucket(page.scripts);
     for (const el of page.elements) {
       if (!el.id || ids.has(el.id)) el.id = uid('el');
       ids.add(el.id);
@@ -227,7 +237,7 @@ export function normalizeProject(raw) {
       el.w = Math.max(1, Number(el.w) || 100); el.h = Math.max(1, Number(el.h) || 40);
       el.z = Number(el.z) || 1;
       el.rotation = Number(el.rotation) || 0;
-      el.scripts = el.scripts || { workspace: null };
+      el.scripts = normalizeScriptBucket(el.scripts);
     }
     for (const d of page.drawings) {
       if (!d.id || ids.has(d.id)) d.id = uid('dr');
