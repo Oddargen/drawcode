@@ -29,6 +29,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#deploy">Deploy</a> ·
   <a href="#features">Features</a> ·
+  <a href="#local-assistant">Local assistant</a> ·
   <a href="#export-and-validation">Export</a> ·
   <a href="#testing">Testing</a> ·
   <a href="#contributing">Contributing</a>
@@ -104,6 +105,14 @@ docker run --rm -p 8080:80 drawcode
 
 Open **http://127.0.0.1:8080**. `docker/nginx.conf` enables gzip for CSS, JavaScript, JSON and SVG, sends `no-store` for `index.html` so a redeploy is picked up on reload, and sets `X-Content-Type-Options: nosniff`. `.dockerignore` keeps `node_modules`, tests and docs out of the image.
 
+Every release also publishes that image to the GitHub container registry as `ghcr.io/<owner>/drawcode:<tag>` plus `:latest` for full releases, so you can run a tagged build without compiling it yourself:
+
+```bash
+docker run --rm -p 8080:80 ghcr.io/oddargen/drawcode:latest
+```
+
+A new package on GHCR starts private. Open the package settings and set the visibility to public if you want anonymous pulls.
+
 Either way the editor must be loaded over `http://` or `https://` — browsers block ES modules and IndexedDB on `file://`. Put it behind HTTPS when you expose it publicly; projects live in the browser storage of whatever origin serves the app.
 
 ## Features
@@ -175,6 +184,24 @@ The Logic editor uses the real Blockly library (vendored locally), not a mock UI
 - Restores the last open project after a reload.
 - Startup recovery if a project record is damaged.
 
+### Local assistant
+
+DrawCode can drive a small model that runs on your own computer. Nothing is uploaded, and the editor makes no request until you connect a model.
+
+```bash
+ollama serve            # or LM Studio or llama.cpp
+ollama pull llama3.2:3b # a small model that fits most laptops
+```
+
+- Opens from the toolbar, with `Ctrl + Shift + K`, or from the command palette.
+- Speaks the local OpenAI-compatible API of **Ollama** (default `http://127.0.0.1:11434`), **LM Studio** (`1234`) and **llama.cpp** (`8080`). Presets fill the address for you.
+- Lists the models the server already has, scores each one against the RAM, core count and screen size the browser reports, and marks the best fit. Models that need more memory than the device can free are flagged before you load them.
+- With no model installed, it suggests small models for the device and copies the `ollama pull` command you need.
+- It is an agent, not a text box: it reads the current page and calls editor tools to add, move, resize, rename, restyle and delete elements, add pages, change the page background, switch the canvas device, open the live preview and save.
+- Every tool edit goes through the normal undo history, so `Ctrl + Z` reverses it.
+- A model without tool support falls back to plain answers, and the panel says so.
+- Without a local server the panel only explains the setup. The editor keeps working exactly as before, offline.
+
 ## Templates
 
 The gallery ships with **11 complete multi-page designs**:
@@ -205,6 +232,7 @@ Each template contains a home page plus About and Contact pages where appropriat
 | `Ctrl/Cmd + G` | Group selection |
 | `Ctrl/Cmd + Alt + C` / `V` | Copy / paste style onto the selection |
 | `Ctrl/Cmd + K` | Command palette |
+| `Ctrl/Cmd + Shift + K` | Local assistant |
 | `Ctrl/Cmd + Alt + L` / `R` | Show or hide the elements panel / inspector |
 | `Ctrl/Cmd + Shift + G` | Ungroup |
 | `Ctrl/Cmd + 0` | Reset zoom to 100% |
@@ -240,6 +268,7 @@ drawcode/
 │   └── jszip/                 JSZip 3.10.2
 ├── src/
 │   ├── main.js                Bootstrap, shortcuts, wiring
+│   ├── ai/                    On-device model client, agent tools, model advice
 │   ├── core/                  Store, model, history, utilities
 │   ├── elements/              Element catalog, renderer and SVG drawings
 │   ├── canvas/                Selection, drag, resize, rotate, drawing
@@ -257,6 +286,7 @@ drawcode/
 ## Data, privacy and offline behaviour
 
 - No network requests are made by the editor after the page loads. Blockly and JSZip are served from `vendor/`.
+- The local assistant is the only feature that talks to a server, and only to the address you enter — `127.0.0.1` by default. It stays idle until you connect a model.
 - Projects live in the `drawcode` IndexedDB database in your browser profile.
 - Clearing site data removes local projects; download a project backup for anything important.
 - Assets stay as blobs in IndexedDB and are embedded as data URLs in single-file exports or copied into `assets/` in ZIP exports.

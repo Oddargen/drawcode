@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 concurrency:
   group: release
@@ -62,6 +63,40 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "Publishing $tag from $(git rev-parse --short HEAD)"
 
+      - name: Prepare the image name and tags
+        id: image
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          tags="${image}:${TAG}"
+          if [ "$PRERELEASE" != "true" ]; then
+            tags="${tags}"$'\n'"${image}:latest"
+          fi
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          { echo 'tags<<EOF'; echo "$tags"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Sign in to the GitHub container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.image.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Build the static bundle
         env:
           TAG: ${{ steps.version.outputs.tag }}
@@ -75,6 +110,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
+          IMAGE: ${{ steps.image.outputs.image }}
         run: |
           set -euo pipefail
           gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
@@ -85,7 +121,8 @@ jobs:
           {
             echo "Static build: \`drawcode-${TAG}.zip\` — unzip it and serve the folder, or open \`index.html\` over http. Nothing to install."
             echo
-            echo "Container: \`docker build -t drawcode .\` then \`docker run -p 8080:80 drawcode\`."
+            echo "Container: \`docker run --rm -p 8080:80 ${IMAGE}:${TAG}\` (also on \`${IMAGE}:latest\` for full releases)."
+            echo "Build it yourself with \`docker build -t drawcode .\` if you prefer."
             echo
             cat generated-notes.md
           } > release-notes.md

@@ -12,6 +12,7 @@ import { openExportDialog } from './ui/export-dialog.js';
 import { openSettingsDialog } from './ui/settings.js';
 import { openHelpDialog } from './ui/help.js';
 import { openCommandPalette } from './ui/command-palette.js';
+import { openAssistant } from './ui/assistant.js';
 import { startTour } from './ui/onboarding.js';
 import { openTemplatesDialog } from './templates/templates.js';
 import { hydrateIcons, icon } from './ui/icons.js';
@@ -131,10 +132,22 @@ function paletteContext() {
     openSettings: () => openSettingsDialog(store),
     openHelp: (tab) => openHelpDialog(store, tab ? { tab } : {}),
     openTemplates: () => openTemplatesDialog(store),
+    openAssistant: openAssistantPanel,
   };
 }
 
 function openPalette() { openCommandPalette(paletteContext()); }
+
+function assistantContext() {
+  return {
+    store,
+    canvas,
+    openPreview: () => preview?.open(),
+    save: () => projectManager?.saveNow(true),
+  };
+}
+
+function openAssistantPanel() { openAssistant(assistantContext()); }
 
 /* ---------------- Toolbar state ---------------- */
 
@@ -232,6 +245,7 @@ function overlaysOpen() {
     preview: !!document.querySelector('.preview-overlay'),
     tour: !!document.querySelector('.tour-backdrop'),
     palette: !!document.querySelector('.palette-backdrop'),
+    assistant: !!document.querySelector('.ai-backdrop'),
   };
 }
 
@@ -259,6 +273,11 @@ function onKeyDown(e) {
     openPalette();
     return;
   }
+  if (mod && e.shiftKey && lower === 'k' && !state.modal && !state.tour) {
+    e.preventDefault();
+    openAssistantPanel();
+    return;
+  }
   if (state.tour) {
     if (key === 'Escape') document.getElementById('tourRoot').innerHTML = '';
     return;
@@ -267,7 +286,7 @@ function onKeyDown(e) {
     if (key === 'Escape') { e.preventDefault(); closeTopModal(); }
     return;
   }
-  if (state.palette || typing) return;
+  if (state.palette || state.assistant || typing) return;
 
   if (mod) {
     switch (lower) {
@@ -390,6 +409,7 @@ function bindToolbar() {
   $('btnHelp')?.addEventListener('click', () => openHelpDialog(store));
   $('btnLogic')?.addEventListener('click', () => openLogic());
   $('btnPalette')?.addEventListener('click', () => openPalette());
+  $('btnAssistant')?.addEventListener('click', () => openAssistantPanel());
   $('btnPanelLeft')?.addEventListener('click', () => togglePanel('left'));
   $('btnPanelRight')?.addEventListener('click', () => togglePanel('right'));
 
@@ -511,6 +531,7 @@ async function boot() {
     saveNow: (silent) => projectManager?.saveNow(silent),
     openExport: () => openExportDialog(store),
     openPalette,
+    openAssistant: openAssistantPanel,
     togglePanel,
     copyStyle,
     pasteStyle,
