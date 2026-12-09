@@ -6,6 +6,7 @@ import { elementById } from '../elements/catalog.js';
 import { icon } from './icons.js';
 import { escapeHtml, deepClone } from '../core/util.js';
 import { toast, confirmDialog, promptDialog, openModal } from './dialog.js';
+import { ScriptEditor } from './script-editor.js';
 
 let blocklyReady = false;
 
@@ -58,6 +59,8 @@ export class LogicEditor {
     this.saveTimer = null;
     this.sideTab = 'help';
     this.selectedBlockType = null;
+    this.language = 'blocks';
+    this.scriptEditor = null;
     this._onResize = null;
   }
 
@@ -90,14 +93,19 @@ export class LogicEditor {
           <span data-owner-subtitle>Runs on every page</span>
         </div>
         <select class="select" data-target-select style="width:250px;height:30px;font-size:11.5px"></select>
-        <div class="logic-search-wrap">
+        <div class="logic-langs" data-langs role="tablist" aria-label="Logic language">
+          <button class="active" data-logic-lang="blocks" role="tab">Blocks</button>
+          <button data-logic-lang="drawzee" role="tab">Drawzee</button>
+          <button data-logic-lang="python" role="tab">Python</button>
+        </div>
+        <div class="logic-search-wrap logic-blocks-only">
           <label class="search-field">${icon('search')}<input type="search" data-block-search placeholder="Find a block…" autocomplete="off"></label>
           <div class="logic-search-results" data-search-results hidden></div>
         </div>
         <div class="logic-toolbar-right">
-          <button class="icon-btn" data-fit title="Fit blocks to view">${icon('maximize')}</button>
-          <button class="btn" data-vars>${icon('variable')}<span>Variables</span></button>
-          <button class="btn" data-clear>${icon('trash')}<span>Clear</span></button>
+          <button class="icon-btn logic-blocks-only" data-fit title="Fit blocks to view">${icon('maximize')}</button>
+          <button class="btn logic-blocks-only" data-vars>${icon('variable')}<span>Variables</span></button>
+          <button class="btn logic-blocks-only" data-clear>${icon('trash')}<span>Clear</span></button>
           <span class="vdivider"></span>
           <button class="btn primary" data-close>${icon('check')}<span>Save &amp; close</span></button>
         </div>
@@ -111,6 +119,7 @@ export class LogicEditor {
             <p>Drag a block from the left, then snap blocks together.<br>Begin with an <b>Events</b> block, such as “when clicked”.</p>
           </div>
         </div>
+        <div class="logic-script-host" data-script-host hidden></div>
         <aside class="logic-side">
           <div class="logic-side-head"><h3>Learn &amp; help</h3><button class="icon-btn small" data-toggle-side title="Hide panel">${icon('chevron-right')}</button></div>
           <div class="logic-side-tabs">
@@ -126,6 +135,7 @@ export class LogicEditor {
         <span>Drag blocks to connect them</span>
         <span style="margin-left:auto">Tip: right-click a block for more options</span>
       </div>`;
+    this.disposeScript();
     this.root.appendChild(this.overlay);
     this.bindChrome();
     this.injectWorkspace();
@@ -269,9 +279,70 @@ export class LogicEditor {
     el.textContent = `${count} block${count === 1 ? '' : 's'}`;
   }
 
+  /* ---------------- Script languages ---------------- */
+
+  setLanguage(language) {
+    if (!this.overlay || this.language === language) return;
+    if (this.language === 'blocks') this.save();
+    this.language = language;
+    this.overlay.classList.toggle('is-script', language !== 'blocks');
+    this.overlay.querySelectorAll('[data-logic-lang]').forEach((button) => {
+      button.classList.toggle('active', button.dataset.logicLang === language);
+    });
+    const host = this.overlay.querySelector('[data-script-host]');
+    const workspace = this.overlay.querySelector('.logic-workspace');
+    const side = this.overlay.querySelector('.logic-side');
+    const scriptMode = language !== 'blocks';
+    host.hidden = !scriptMode;
+    workspace.hidden = scriptMode;
+    side.hidden = scriptMode;
+    if (!scriptMode) {
+      this.disposeScript();
+      setTimeout(() => {
+        if (!this.workspace) return;
+        window.Blockly.svgResize(this.workspace);
+        this.workspace.zoomToFit?.();
+      }, 80);
+      return;
+    }
+    this.openScript();
+  }
+
+  openScript() {
+    const host = this.overlay?.querySelector('[data-script-host]');
+    if (!host || this.language === 'blocks') return;
+    this.disposeScript();
+    host.innerHTML = '';
+    this.scriptEditor = new ScriptEditor({
+      store: this.store,
+      ownerType: this.ownerType,
+      ownerId: this.ownerId,
+      host,
+      language: this.language,
+      showLanguageTabs: false,
+      onLanguageChange: (language) => {
+        this.overlay.querySelectorAll('[data-logic-lang]').forEach((button) => {
+          button.classList.toggle('active', button.dataset.logicLang === language);
+        });
+      },
+    }).mount();
+  }
+
+  disposeScript() {
+    if (!this.scriptEditor) return;
+    try { this.scriptEditor.destroy(); } catch (err) { console.warn('[DrawCode] Script editor cleanup failed', err); }
+    this.scriptEditor = null;
+  }
+
   /* ---------------- Chrome / toolbar ---------------- */
   bindChrome() {
     this.overlay.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', () => this.close()));
+    this.overlay.querySelectorAll('[data-logic-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => this.setLanguage(btn.dataset.logicLang));
+    });
+    this.overlay.addEventListener('click', (event) => {
+      if (event.target.closest('[data-close]')) this.disposeScript();
+    });
     this.overlay.querySelector('[data-clear]')?.addEventListener('click', async () => {
       const count = this.workspace?.getAllBlocks(false).length || 0;
       if (!count) return;
@@ -301,6 +372,7 @@ export class LogicEditor {
       this.ownerId = type === 'global' ? null : id || null;
       this.refreshTitle();
       this.reloadWorkspace();
+      this.openScript();
     });
     const search = this.overlay.querySelector('[data-block-search]');
     search.addEventListener('input', () => this.renderSearch(search.value.trim()));
