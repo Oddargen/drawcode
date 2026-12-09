@@ -108,6 +108,51 @@
   text-transform: uppercase;
 }
 
+/* ---------- find in project ---------- */
+.find-panel { max-height: min(66vh, 560px); }
+.find-item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  transition: background var(--speed) var(--ease);
+}
+.find-item:hover, .find-item.active { background: var(--panel-3); }
+.find-icon { display: grid; place-items: center; color: var(--muted); }
+.find-icon .icon { width: 14px; height: 14px; }
+.find-main { min-width: 0; display: grid; gap: 1px; }
+.find-title {
+  font-size: 12px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.find-snippet {
+  font-size: 10.5px;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.find-snippet mark {
+  background: var(--warning-soft);
+  color: var(--text);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.find-page {
+  flex: none;
+  font-size: 9px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
 @media (max-width: 600px) {
   .palette-backdrop { padding: 8vh 12px 12px; }
   .palette-foot { display: none; }

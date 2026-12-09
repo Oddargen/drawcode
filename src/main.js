@@ -13,6 +13,7 @@ import { openSettingsDialog } from './ui/settings.js';
 import { openHelpDialog } from './ui/help.js';
 import { openCommandPalette } from './ui/command-palette.js';
 import { openAssistant } from './ui/assistant.js';
+import { openFind } from './ui/find.js';
 import { startTour } from './ui/onboarding.js';
 import { openTemplatesDialog } from './templates/templates.js';
 import { hydrateIcons, icon } from './ui/icons.js';
@@ -133,6 +134,7 @@ function paletteContext() {
     openHelp: (tab) => openHelpDialog(store, tab ? { tab } : {}),
     openTemplates: () => openTemplatesDialog(store),
     openAssistant: openAssistantPanel,
+    findInProject,
   };
 }
 
@@ -148,6 +150,10 @@ function assistantContext() {
 }
 
 function openAssistantPanel() { openAssistant(assistantContext()); }
+
+function findInProject() {
+  openFind(store, { onJump: () => canvas?.fitToView() });
+}
 
 /* ---------------- Toolbar state ---------------- */
 
@@ -245,6 +251,7 @@ function overlaysOpen() {
     preview: !!document.querySelector('.preview-overlay'),
     tour: !!document.querySelector('.tour-backdrop'),
     palette: !!document.querySelector('.palette-backdrop'),
+    find: !!document.querySelector('.find-backdrop'),
     assistant: !!document.querySelector('.ai-backdrop'),
   };
 }
@@ -286,7 +293,7 @@ function onKeyDown(e) {
     if (key === 'Escape') { e.preventDefault(); closeTopModal(); }
     return;
   }
-  if (state.palette || state.assistant || typing) return;
+  if (state.palette || state.assistant || state.find || typing) return;
 
   if (mod) {
     switch (lower) {
@@ -301,6 +308,9 @@ function onKeyDown(e) {
       case 'c':
         if (e.altKey) { e.preventDefault(); copyStyle(); return; }
         if (store.selection.length) { e.preventDefault(); store.copySelection(); }
+        return;
+      case 'f':
+        if (e.shiftKey) { e.preventDefault(); findInProject(); }
         return;
       case 'v':
         if (e.altKey) { e.preventDefault(); pasteStyle(); return; }
@@ -532,6 +542,7 @@ async function boot() {
     openExport: () => openExportDialog(store),
     openPalette,
     openAssistant: openAssistantPanel,
+    findInProject,
     togglePanel,
     copyStyle,
     pasteStyle,

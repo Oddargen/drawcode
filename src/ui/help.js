@@ -10,7 +10,7 @@ const SHORTCUTS = [
     ['Copy style', ['Ctrl', 'Alt', 'C']], ['Paste style', ['Ctrl', 'Alt', 'V']],
   ]},
   { group: 'Workspace', rows: [
-    ['Command palette', ['Ctrl', 'K']], ['Elements panel', ['Ctrl', 'Alt', 'L']], ['Inspector', ['Ctrl', 'Alt', 'R']],
+    ['Command palette', ['Ctrl', 'K']], ['Find in project', ['Ctrl', 'Shift', 'F']], ['Elements panel', ['Ctrl', 'Alt', 'L']], ['Inspector', ['Ctrl', 'Alt', 'R']],
   ]},
   { group: 'Canvas', rows: [
     ['Pan canvas', ['Space', 'drag']], ['Zoom', ['Ctrl', 'wheel']], ['Fit page', ['Shift', '1']],

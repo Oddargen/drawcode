@@ -2,7 +2,7 @@
 import { Emitter } from './emitter.js';
 import { History } from './history.js';
 import { deepClone, uid, clamp } from './util.js';
-import { createProject, homePage, findPage, nextZ } from './model.js';
+import { createProject, homePage, findPage, nextZ, resolveVisual, resolveDrawing } from './model.js';
 import { elementById, pageOfElement } from '../elements/catalog.js';
 
 export class Store extends Emitter {
@@ -322,6 +322,79 @@ export class Store extends Emitter {
         if (real) real.z = Math.max(1, --minZ);
       }
     }, { label: 'Send to back', ids: this.selection });
+    return true;
+  }
+
+  /* ---------------- Arrange ---------------- */
+  _selectionBoxes() {
+    return this.selectedEntities().map((entity) => {
+      const view = entity.kind === 'drawing' ? resolveDrawing(entity, this.device) : resolveVisual(entity, this.device);
+      return { entity, x: view.x, y: view.y, w: view.w, h: view.h };
+    });
+  }
+
+  _placeEntity(entity, x, y) {
+    const nx = Math.round(x);
+    const ny = Math.round(y);
+    if (this.device === 'desktop') {
+      entity.x = nx;
+      entity.y = ny;
+      return;
+    }
+    if (!entity.responsive) entity.responsive = { tablet: {}, mobile: {} };
+    if (!entity.responsive[this.device]) entity.responsive[this.device] = {};
+    entity.responsive[this.device].x = nx;
+    entity.responsive[this.device].y = ny;
+  }
+
+  /* dir: left | right | center-h | top | bottom | center-v */
+  alignSelection(dir) {
+    const boxes = this._selectionBoxes();
+    if (!boxes.length) return false;
+    const minX = Math.min(...boxes.map((b) => b.x));
+    const minY = Math.min(...boxes.map((b) => b.y));
+    const maxX = Math.max(...boxes.map((b) => b.x + b.w));
+    const maxY = Math.max(...boxes.map((b) => b.y + b.h));
+    this.mutate(() => {
+      for (const box of boxes) {
+        let nx = box.x;
+        let ny = box.y;
+        if (dir === 'left') nx = minX;
+        if (dir === 'right') nx = maxX - box.w;
+        if (dir === 'center-h') nx = (minX + maxX) / 2 - box.w / 2;
+        if (dir === 'top') ny = minY;
+        if (dir === 'bottom') ny = maxY - box.h;
+        if (dir === 'center-v') ny = (minY + maxY) / 2 - box.h / 2;
+        this._placeEntity(box.entity, nx, ny);
+      }
+    }, { label: 'Align', ids: this.selection });
+    return true;
+  }
+
+  /* Even gaps between three or more items, keeping the outer two in place. */
+  distributeSelection(axis = 'horizontal') {
+    const boxes = this._selectionBoxes();
+    if (boxes.length < 3) return false;
+    const horizontal = axis !== 'vertical';
+    const sorted = [...boxes].sort((a, b) => (horizontal ? a.x - b.x : a.y - b.y));
+    const first = sorted[0];
+    const last = sorted[sorted.length - 1];
+    const start = horizontal ? first.x : first.y;
+    const end = horizontal ? last.x + last.w : last.y + last.h;
+    const total = sorted.reduce((sum, box) => sum + (horizontal ? box.w : box.h), 0);
+    const gap = (end - start - total) / (sorted.length - 1);
+    let cursor = start;
+    const positions = sorted.map((box) => {
+      const at = cursor;
+      cursor += (horizontal ? box.w : box.h) + gap;
+      return at;
+    });
+    this.mutate(() => {
+      sorted.forEach((box, index) => {
+        if (horizontal) this._placeEntity(box.entity, positions[index], box.y);
+        else this._placeEntity(box.entity, box.x, positions[index]);
+      });
+    }, { label: horizontal ? 'Distribute horizontally' : 'Distribute vertically', ids: this.selection });
     return true;
   }
 
