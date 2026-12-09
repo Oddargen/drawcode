@@ -1,0 +1,6 @@
+# Rust build output
+target/
+gen/
+
+# The staged copy of the web app (see tools/desktop-stage.js)
+desktop-dist/

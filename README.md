@@ -28,6 +28,7 @@
   <a href="#screenshots">Screenshots</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#deploy">Deploy</a> ·
+  <a href="#desktop-app">Desktop app</a> ·
   <a href="#features">Features</a> ·
   <a href="#local-assistant">Local assistant</a> ·
   <a href="#export-and-validation">Export</a> ·
@@ -114,6 +115,22 @@ docker run --rm -p 8080:80 ghcr.io/oddargen/drawcode:latest
 A new package on GHCR starts private. Open the package settings and set the visibility to public if you want anonymous pulls.
 
 Either way the editor must be loaded over `http://` or `https://` — browsers block ES modules and IndexedDB on `file://`. Put it behind HTTPS when you expose it publicly; projects live in the browser storage of whatever origin serves the app.
+
+## Desktop app
+
+The same editor also runs as a desktop app, wrapped with [Tauri 2](https://v2.tauri.app/). The wrapper is only a window: it loads `index.html`, `src/` and `vendor/` from this repository, so there is no second copy of the app, and a change to the web app shows up in the next desktop build.
+
+```bash
+npm install            # installs the Tauri CLI; Rust 1.77+ is needed to build
+npm run desktop:dev    # stage the files and open a development window
+npm run desktop:build  # write installers to src-tauri/target/release/bundle
+```
+
+- `npm run desktop:stage` copies `index.html`, `src/` and `vendor/` into `desktop-dist/`, which Git ignores. Tauri bundles that folder, so the desktop app always contains exactly the committed web app.
+- No native APIs, no IPC bridge and no extra permissions are granted. The window only shows the editor.
+- Projects and settings live in the webview storage of the app, separate from your browser profile.
+- The local assistant works as it does in the browser: it reaches a model server on `127.0.0.1` and nothing else.
+- Releases attach the installers: `.deb`, `.rpm` and `.AppImage` on Linux, `.msi` and `.exe` (NSIS) on Windows, and `.dmg` on macOS. The Windows and macOS builds are unsigned, so the first launch shows the usual system warning.
 
 ## Features
 
@@ -260,9 +277,14 @@ drawcode/
 ├── Dockerfile                 nginx:alpine image serving the app
 ├── docker/
 │   └── nginx.conf             gzip, cache and header rules for the image
+├── src-tauri/                 Tauri 2 desktop shell for the same web app
+│   ├── src/                   Rust entry point (no native APIs)
+│   └── tauri.conf.json        Window, bundle and icon settings
 ├── docs/                      README banner and screenshots
 ├── tools/
-│   └── serve.js               Static-only local server
+│   ├── serve.js               Static-only local server
+│   ├── desktop-stage.js       Copies the web app into desktop-dist for Tauri
+│   └── desktop-version.js     Sets the desktop version from a release tag
 ├── vendor/
 │   ├── blockly/               Blockly 11.2.2 UMD build + media
 │   └── jszip/                 JSZip 3.10.2
@@ -287,6 +309,7 @@ drawcode/
 
 - No network requests are made by the editor after the page loads. Blockly and JSZip are served from `vendor/`.
 - The local assistant is the only feature that talks to a server, and only to the address you enter — `127.0.0.1` by default. It stays idle until you connect a model.
+- The desktop app loads the same files inside the system webview. It makes the same requests as the browser: none, unless you connect a local model.
 - Projects live in the `drawcode` IndexedDB database in your browser profile.
 - Clearing site data removes local projects; download a project backup for anything important.
 - Assets stay as blobs in IndexedDB and are embedded as data URLs in single-file exports or copied into `assets/` in ZIP exports.

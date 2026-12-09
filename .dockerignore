@@ -13,6 +13,8 @@ Thumbs.db
 .vscode
 .idea
 .freebuff
+src-tauri
+desktop-dist
 .env
 .env.*
 README.md
