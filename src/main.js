@@ -9,6 +9,7 @@ import { LogicEditor } from './ui/logic.js';
 import { Preview } from './ui/preview.js';
 import { ProjectManager } from './ui/project-manager.js';
 import { openExportDialog } from './ui/export-dialog.js';
+import { openPublishDialog } from './ui/publish.js';
 import { openSettingsDialog } from './ui/settings.js';
 import { openHelpDialog } from './ui/help.js';
 import { openCommandPalette } from './ui/command-palette.js';
@@ -128,6 +129,7 @@ function paletteContext() {
     save: () => projectManager?.saveNow(true),
     openPreview: () => preview?.open(),
     openExport: () => openExportDialog(store),
+    openPublish: () => openPublishDialog(store),
     openLogic,
     openProjects: () => projectManager?.openManager(),
     openSettings: () => openSettingsDialog(store),
@@ -146,6 +148,7 @@ function assistantContext() {
     canvas,
     openPreview: () => preview?.open(),
     openExport: () => openExportDialog(store),
+    openPublish: () => openPublishDialog(store),
     fitView: () => canvas?.fitToView(),
     save: () => projectManager?.saveNow(true),
   };
@@ -417,6 +420,7 @@ function bindToolbar() {
   $('btnRedo')?.addEventListener('click', () => store.redo());
   $('btnRun')?.addEventListener('click', () => preview?.open());
   $('btnExport')?.addEventListener('click', () => openExportDialog(store));
+  $('btnPublish')?.addEventListener('click', () => openPublishDialog(store));
   $('btnSettings')?.addEventListener('click', () => openSettingsDialog(store));
   $('btnHelp')?.addEventListener('click', () => openHelpDialog(store));
   $('btnLogic')?.addEventListener('click', () => openLogic());
@@ -542,6 +546,7 @@ async function boot() {
     store, canvas, leftPanel, properties, logic, preview, projectManager,
     saveNow: (silent) => projectManager?.saveNow(silent),
     openExport: () => openExportDialog(store),
+    openPublish: () => openPublishDialog(store),
     openPalette,
     openAssistant: openAssistantPanel,
     findInProject,
