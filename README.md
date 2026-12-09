@@ -146,6 +146,8 @@ npm run desktop:build  # write installers to src-tauri/target/release/bundle
 - Undo/redo with gesture coalescing (up to 80 steps).
 - Warm bone light UI by default, with a matching dark theme toggle.
 - Command palette (`Ctrl + K`) that searches every editor action, element and panel.
+- Find in project (`Ctrl + Shift + F`): search element text, names, links and pages, then jump straight to the match.
+- Align the selection to six edges and distribute three or more items with even gaps, from the inspector or the command palette.
 - Copy a style from one element and paste it onto another element or a whole selection.
 - Collapsible elements panel and inspector, so the canvas keeps the room in small windows.
 
@@ -249,6 +251,7 @@ Each template contains a home page plus About and Contact pages where appropriat
 | `Ctrl/Cmd + G` | Group selection |
 | `Ctrl/Cmd + Alt + C` / `V` | Copy / paste style onto the selection |
 | `Ctrl/Cmd + K` | Command palette |
+| `Ctrl/Cmd + Shift + F` | Find text, names and pages in the project |
 | `Ctrl/Cmd + Shift + K` | Local assistant |
 | `Ctrl/Cmd + Alt + L` / `R` | Show or hide the elements panel / inspector |
 | `Ctrl/Cmd + Shift + G` | Ungroup |

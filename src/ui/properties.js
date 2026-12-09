@@ -976,35 +976,7 @@ export class PropertiesPanel {
   }
 
   alignSelection(dir) {
-    const store = this.store;
-    const items = store.selectedEntities();
-    if (!items.length) return;
-    const bounds = items.map((entity) => {
-      const v = entity.kind === 'drawing' ? resolveDrawing(entity, store.device) : resolveVisual(entity, store.device);
-      return { entity, x: v.x, y: v.y, w: v.w, h: v.h };
-    });
-    const minX = Math.min(...bounds.map((b) => b.x));
-    const minY = Math.min(...bounds.map((b) => b.y));
-    const maxX = Math.max(...bounds.map((b) => b.x + b.w));
-    const maxY = Math.max(...bounds.map((b) => b.y + b.h));
-    store.mutate((project, s) => {
-      for (const b of bounds) {
-        let nx = b.x, ny = b.y;
-        if (dir === 'left') nx = minX;
-        if (dir === 'right') nx = maxX - b.w;
-        if (dir === 'center-h') nx = (minX + maxX) / 2 - b.w / 2;
-        if (dir === 'top') ny = minY;
-        if (dir === 'bottom') ny = maxY - b.h;
-        if (dir === 'center-v') ny = (minY + maxY) / 2 - b.h / 2;
-        if (s.device === 'desktop') { b.entity.x = Math.round(nx); b.entity.y = Math.round(ny); }
-        else {
-          if (!b.entity.responsive) b.entity.responsive = { tablet: {}, mobile: {} };
-          if (!b.entity.responsive[s.device]) b.entity.responsive[s.device] = {};
-          b.entity.responsive[s.device].x = Math.round(nx);
-          b.entity.responsive[s.device].y = Math.round(ny);
-        }
-      }
-    }, { label: 'Align', ids: store.selection });
+    this.store.alignSelection(dir);
   }
 
   editTextInline(entity) {

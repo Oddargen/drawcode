@@ -71,6 +71,21 @@ function buildCommands(ctx) {
   add('Selection', 'Copy style', { icon: 'copy', hint: 'Ctrl Alt C', run: () => ctx.copyStyle() });
   add('Selection', 'Paste style', { icon: 'clipboard', hint: 'Ctrl Alt V', run: () => ctx.pasteStyle() });
 
+  const ARRANGE = [
+    ['left', 'Align left', 'align-left'],
+    ['center-h', 'Align centre', 'align-center'],
+    ['right', 'Align right', 'align-right'],
+    ['top', 'Align top', 'arrow-up'],
+    ['center-v', 'Align middle', 'align-center'],
+    ['bottom', 'Align bottom', 'arrow-down'],
+  ];
+  for (const [dir, label, iconName] of ARRANGE) {
+    add('Arrange', label, { icon: iconName, run: () => store.alignSelection(dir) });
+  }
+  add('Arrange', 'Distribute evenly across', { icon: 'move-horizontal', run: () => store.distributeSelection('horizontal') });
+  add('Arrange', 'Distribute evenly down', { icon: 'grip-vertical', run: () => store.distributeSelection('vertical') });
+
+  add('Project', 'Find in project', { icon: 'search', hint: 'Ctrl Shift F', run: () => ctx.findInProject() });
   add('Project', 'Save project', { icon: 'save', hint: 'Ctrl S', run: () => ctx.save() });
   add('Project', 'Preview website', { icon: 'play', hint: 'Ctrl Enter', run: () => ctx.openPreview() });
   add('Project', 'Export website', { icon: 'download', run: () => ctx.openExport() });
