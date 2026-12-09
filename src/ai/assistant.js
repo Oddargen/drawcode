@@ -48,6 +48,8 @@ function systemPrompt(store, device, toolsAvailable) {
     'Call get_context before you use an element id, and never invent ids.',
     'Answer in at most three short sentences of plain English.',
     'If a request is vague, ask one short question instead of guessing.',
+    'Use search_project before replace_text, and prefer replace_text over editing one element at a time.',
+    'Call undo when the user says your last change was wrong.',
     'Never claim an edit you did not make with a tool.',
     `Device: ${deviceSummary(device)}.`,
     contextLine(store),

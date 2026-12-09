@@ -216,7 +216,7 @@ ollama pull llama3.2:3b # a small model that fits most laptops
 - Speaks the local OpenAI-compatible API of **Ollama** (default `http://127.0.0.1:11434`), **LM Studio** (`1234`) and **llama.cpp** (`8080`). Presets fill the address for you.
 - Lists the models the server already has, scores each one against the RAM, core count and screen size the browser reports, and marks the best fit. Models that need more memory than the device can free are flagged before you load them.
 - With no model installed, it suggests small models for the device and copies the `ollama pull` command you need.
-- It is an agent, not a text box: it reads the current page and calls editor tools to add, move, resize, rename, restyle and delete elements, add pages, change the page background, switch the canvas device, open the live preview and save.
+- It is an agent, not a text box: 29 tools cover reading the page, adding, duplicating, moving, resizing, renaming, restyling, hiding and deleting elements, finding and replacing text across every page, aligning and distributing a selection, adding, renaming and deleting pages, renaming the project, changing the page background, switching the canvas device and editor theme, fitting the page, opening the preview and the export dialog, saving, undo and redo.
 - Every tool edit goes through the normal undo history, so `Ctrl + Z` reverses it.
 - A model without tool support falls back to plain answers, and the panel says so.
 - Without a local server the panel only explains the setup. The editor keeps working exactly as before, offline.

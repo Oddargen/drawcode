@@ -145,6 +145,8 @@ function assistantContext() {
     store,
     canvas,
     openPreview: () => preview?.open(),
+    openExport: () => openExportDialog(store),
+    fitView: () => canvas?.fitToView(),
     save: () => projectManager?.saveNow(true),
   };
 }
