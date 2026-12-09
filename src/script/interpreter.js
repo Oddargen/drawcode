@@ -72,7 +72,7 @@ export class Env {
     for (const scope of chain) {
       for (const [key, value] of scope.vars) {
         if (typeof value === 'function') continue;
-        if (value && typeof value === 'object' && value.__api) continue;
+        if (value && typeof value === 'object' && (value.__api || value.__fn)) continue;
         if (Object.keys(out).length >= limit) return out;
         out[key] = value;
       }

@@ -714,7 +714,10 @@ export class ScriptEditor {
 
 function formatValue(value) {
   if (value === null || value === undefined) return 'null';
-  if (Array.isArray(value)) return `[${value.map((item) => (typeof item === 'string' ? `"${item}"` : String(item))).join(', ')}]`;
+  if (Array.isArray(value)) {
+    if (value.some((item) => item && typeof item === 'object')) return `[${value.length} items]`;
+    return `[${value.map((item) => (typeof item === 'string' ? `"${item}"` : String(item))).join(', ')}]`;
+  }
   if (typeof value === 'object') return '{…}';
   if (typeof value === 'number') return String(Math.round(value * 1000) / 1000);
   return String(value);

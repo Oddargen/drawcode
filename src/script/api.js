@@ -172,7 +172,10 @@ export class ScriptRuntime {
 
     const api = this.createApi();
     const env = new Env();
-    for (const [name, value] of Object.entries(api)) env.declare(name, value);
+    for (const [name, value] of Object.entries(api)) {
+      if (name.startsWith('__')) continue;
+      env.declare(name, value);
+    }
     this.env = env;
 
     const interpreter = new Interpreter({
@@ -302,7 +305,10 @@ export class ScriptRuntime {
     }
     const api = this.createApi();
     const env = new Env();
-    for (const [key, value] of Object.entries(api)) env.declare(key, value);
+    for (const [key, value] of Object.entries(api)) {
+      if (key.startsWith('__')) continue;
+      env.declare(key, value);
+    }
     const interpreter = new Interpreter({ loadModule: (inner, at) => this.loadModule(inner, at) });
     const result = interpreter.run(program, env);
     const exports = { ...result.fns };
@@ -635,7 +641,6 @@ export class ScriptRuntime {
     };
 
     const globals = {
-      __api: true,
       print: native((...args) => {
         const text = args.map((value) => (typeof value === 'string' ? value : JSON.stringify(value))).join(' ');
         runtime.onLog(text);
@@ -658,7 +663,7 @@ export class ScriptRuntime {
       height: runtime.height,
     };
 
-    return { draw, animation, input, math: mathApi, physics, events, ...globals };
+    return { __api: true, draw, animation, input, math: mathApi, physics, events, ...globals };
   }
 }
 

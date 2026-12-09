@@ -42,7 +42,7 @@
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) 440px;
   background: var(--panel);
 }
 .script-main {
@@ -330,7 +330,7 @@
   font-size: 10.5px;
 }
 .script-var-name { color: var(--text); }
-.script-var-value { color: var(--accent-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.script-var-value { color: var(--accent-2); flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .script-log { display: grid; gap: 2px; font-family: var(--font-mono); font-size: 10.5px; }
 .script-log-line { padding: 3px 6px; border-radius: var(--radius-xs); background: var(--panel); border: 1px solid var(--border-soft); }

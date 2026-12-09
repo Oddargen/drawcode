@@ -61,6 +61,10 @@ There is no backend, no account and no cloud service. Projects are saved locally
 | --- | --- |
 | ![Template gallery](docs/screenshots/templates.png) | ![Blockly logic editor](docs/screenshots/logic.png) |
 
+| Drawzee scripting | Python scripting |
+| --- | --- |
+| ![Drawzee editor with a live stage](docs/screenshots/drawzee.png) | ![Python editor with a live stage](docs/screenshots/python.png) |
+
 | Live preview | Export |
 | --- | --- |
 | ![Live preview](docs/screenshots/preview.png) | ![Export dialog](docs/screenshots/export.png) |
