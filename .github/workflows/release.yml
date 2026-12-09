@@ -191,6 +191,7 @@ jobs:
       - name: Stamp the tag version into the app
         env:
           TAG: ${{ needs.publish.outputs.tag }}
+        shell: bash
         run: node tools/desktop-version.js "$TAG"
 
       - name: Build the installers
