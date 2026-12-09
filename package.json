@@ -13,7 +13,11 @@
   },
   "scripts": {
     "start": "node tools/serve.js",
-    "test": "node tests/smoke.test.js"
+    "test": "node tests/smoke.test.js",
+    "desktop:stage": "node tools/desktop-stage.js",
+    "desktop:dev": "node tools/desktop-stage.js && tauri dev",
+    "desktop:build": "node tools/desktop-stage.js && tauri build",
+    "tauri": "tauri"
   },
   "keywords": [
     "website-builder",
@@ -34,6 +38,7 @@
     "node": ">=18"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
     "playwright-core": "^1.65.2"
   }
 }

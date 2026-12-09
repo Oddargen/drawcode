@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 concurrency:
   group: release
@@ -27,6 +28,8 @@ jobs:
     name: Publish a GitHub release
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - name: Check the branch
         env:
@@ -62,6 +65,40 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "Publishing $tag from $(git rev-parse --short HEAD)"
 
+      - name: Prepare the image name and tags
+        id: image
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          tags="${image}:${TAG}"
+          if [ "$PRERELEASE" != "true" ]; then
+            tags="${tags}"$'\n'"${image}:latest"
+          fi
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          { echo 'tags<<EOF'; echo "$tags"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Sign in to the GitHub container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.image.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Build the static bundle
         env:
           TAG: ${{ steps.version.outputs.tag }}
@@ -75,6 +112,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
+          IMAGE: ${{ steps.image.outputs.image }}
         run: |
           set -euo pipefail
           gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
@@ -85,7 +123,8 @@ jobs:
           {
             echo "Static build: \`drawcode-${TAG}.zip\` — unzip it and serve the folder, or open \`index.html\` over http. Nothing to install."
             echo
-            echo "Container: \`docker build -t drawcode .\` then \`docker run -p 8080:80 drawcode\`."
+            echo "Container: \`docker run --rm -p 8080:80 ${IMAGE}:${TAG}\` (also on \`${IMAGE}:latest\` for full releases)."
+            echo "Build it yourself with \`docker build -t drawcode .\` if you prefer."
             echo
             cat generated-notes.md
           } > release-notes.md
@@ -105,3 +144,77 @@ jobs:
             --notes-file release-notes.md \
             "${flags[@]}"
           gh release view "$TAG" --json url --jq .url | tee -a "$GITHUB_STEP_SUMMARY"
+
+  desktop:
+    name: Desktop app (${{ matrix.os }})
+    needs: publish
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux
+          - os: windows-latest
+            name: windows
+          - os: macos-latest
+            name: macos
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install the Linux build dependencies
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Install the tooling
+        run: npm install --no-audit --no-fund
+
+      - name: Stamp the tag version into the app
+        env:
+          TAG: ${{ needs.publish.outputs.tag }}
+        run: node tools/desktop-version.js "$TAG"
+
+      - name: Build the installers
+        run: npm run desktop:build
+
+      - name: Attach the installers to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.publish.outputs.tag }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/rpm/*.rpm
+            src-tauri/target/release/bundle/appimage/*.AppImage
+            src-tauri/target/release/bundle/dmg/*.dmg
+            src-tauri/target/release/bundle/msi/*.msi
+            src-tauri/target/release/bundle/nsis/*.exe
+          )
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::No desktop installers were produced on ${{ matrix.os }}"
+            exit 1
+          fi
+          printf '%s\n' "${files[@]}"
+          gh release upload "$TAG" "${files[@]}" --clobber

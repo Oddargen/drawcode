@@ -78,6 +78,7 @@ function buildCommands(ctx) {
   add('Project', 'Open projects', { icon: 'folder', run: () => ctx.openProjects() });
   add('Project', 'Settings', { icon: 'settings', run: () => ctx.openSettings() });
   add('Project', 'Keyboard shortcuts', { icon: 'keyboard', run: () => ctx.openHelp('shortcuts') });
+  add('Project', 'Ask the local assistant', { icon: 'sparkles', hint: 'Ctrl Shift K', run: () => ctx.openAssistant?.() });
 
   return list;
 }

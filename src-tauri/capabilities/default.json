@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Core window permissions for DrawCode. The app uses no native APIs.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
