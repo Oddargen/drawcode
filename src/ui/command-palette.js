@@ -89,6 +89,7 @@ function buildCommands(ctx) {
   add('Project', 'Save project', { icon: 'save', hint: 'Ctrl S', run: () => ctx.save() });
   add('Project', 'Preview website', { icon: 'play', hint: 'Ctrl Enter', run: () => ctx.openPreview() });
   add('Project', 'Export website', { icon: 'download', run: () => ctx.openExport() });
+  add('Project', 'Publish website', { icon: 'globe', run: () => ctx.openPublish?.() });
   add('Project', 'Open visual logic', { icon: 'blocks', run: () => ctx.openLogic() });
   add('Project', 'Open projects', { icon: 'folder', run: () => ctx.openProjects() });
   add('Project', 'Settings', { icon: 'settings', run: () => ctx.openSettings() });

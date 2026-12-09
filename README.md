@@ -51,6 +51,7 @@ There is no backend, no account and no cloud service. Projects are saved locally
 - **Responsive by design.** Per-device positions, sizes, styles and visibility that compile to normal media queries.
 - **One file or one folder.** Export a single self-contained `.html` file, a hostable ZIP, or a complete editable project backup.
 - **Genuinely offline.** No CDN, no analytics, no telemetry, no runtime dependencies, no build step.
+- **Publish when you are ready.** Send the page to Netlify from the toolbar and get a free `your-name.netlify.app` link.
 - **Preview equals export.** The preview iframe loads the actual single-file export, so interactions you test are the ones you ship.
 
 ## Screenshots
@@ -255,6 +256,21 @@ Each template contains a home page plus About and Contact pages where appropriat
 - **Project backup (.json)** — complete editable project including pages, blocks, variables, components and asset data, for import on another machine.
 - Single-file navigation uses `#/slug` hash routes; the ZIP uses real `.html` files.
 - Exported sites have no external dependencies, no CDN and no analytics.
+
+## Publish a public link
+
+The **Publish** button in the toolbar sends the same single-file website that
+Export builds to [Netlify](https://www.netlify.com) and shows a public address
+like `your-name.netlify.app`. Publishing again updates that address.
+
+1. Make a free Netlify account and a personal access token at
+   `app.netlify.com` → *User settings* → *Applications* → *Personal access tokens*.
+2. Open **Publish**, paste the token and pick an address.
+3. Press **Publish**. DrawCode uploads one `index.html` and shows the link.
+
+The request goes from your browser straight to `api.netlify.com`. DrawCode has no
+server and does not see the token. The token is saved in this browser only when
+**Remember** is checked. The free Netlify plan covers this use.
 
 ## Keyboard shortcuts
 
